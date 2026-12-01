@@ -1,0 +1,103 @@
+// Admin commands. Usage: npm run cli -- <command> [args]
+import { readFileSync } from 'node:fs';
+import { assertRequired, loadConfig } from './config.ts';
+import { HctClient } from './hct/client.ts';
+import { extractAttendanceEvents, GRANTED_MSG_TYPES } from './hct/events.ts';
+import { setLogLevel } from './log.ts';
+import { Processor } from './processor.ts';
+import { CelcomSmsProvider } from './sms/celcom.ts';
+import { DryRunSmsProvider } from './sms/provider.ts';
+import { normalizePhone, toGsm7 } from './sms/text.ts';
+import { Store } from './store.ts';
+
+const HELP = `
+Commands:
+  subscribe                     Subscribe to "access granted" authentication messages
+  unsubscribe                   Cancel the message subscription
+  webhook:save <https-url>      Register the webhook (HCT will call GET <url> to verify first; the service must be running)
+  webhook:query                 Show the current webhook configuration
+  webhook:delete                Remove the webhook configuration (go back to polling - see the README warning)
+  person <personId>             Show a person's details from HCT (to check the phone number)
+  sms:test <phone> [message]    Send a test SMS through Celcom (ignores SMS_DRY_RUN)
+  sms:balance                   Show the Celcom account balance
+  sms:dlr <messageId>           Show the Celcom delivery report for a message
+  simulate <payload.json>       Feed a saved webhook/poll payload through the processor (uses SMS_DRY_RUN)
+  status                        Show inbox counts and the 20 most recent events
+`;
+
+const cfg = loadConfig();
+setLogLevel('warn');
+const [cmd, ...args] = process.argv.slice(2);
+const print = (x: unknown) => console.log(typeof x === 'string' ? x : JSON.stringify(x, null, 2));
+
+function hct(): HctClient {
+  assertRequired(cfg, { hct: true });
+  return new HctClient({ baseUrl: cfg.hct.baseUrl, appKey: cfg.hct.appKey, secretKey: cfg.hct.secretKey });
+}
+function celcom(): CelcomSmsProvider {
+  const missing = ['apiKey', 'partnerId', 'shortcode'].filter(k => !(cfg.celcom as Record<string, string>)[k]);
+  if (missing.length) throw new Error('Set CELCOM_API_KEY, CELCOM_PARTNER_ID and CELCOM_SHORTCODE in .env');
+  return new CelcomSmsProvider({ apiKey: cfg.celcom.apiKey, partnerId: cfg.celcom.partnerId, shortcode: cfg.celcom.shortcode, baseUrl: cfg.celcom.baseUrl });
+}
+
+async function main(): Promise<void> {
+  switch (cmd) {
+    case 'subscribe':
+      await hct().call('/api/hccgw/rawmsg/v1/mq/subscribe', { subscribeType: 1, msgType: GRANTED_MSG_TYPES });
+      return print(`Subscribed to ${GRANTED_MSG_TYPES.length} message types.`);
+    case 'unsubscribe':
+      await hct().call('/api/hccgw/rawmsg/v1/mq/subscribe', { subscribeType: 0, msgType: GRANTED_MSG_TYPES });
+      return print('Unsubscribed.');
+    case 'webhook:save': {
+      const url = args[0];
+      if (!url?.startsWith('https://')) throw new Error('Usage: webhook:save https://your-host/hct');
+      assertRequired(cfg, { hct: true, webhook: true });
+      await hct().call('/api/hccgw/webhook/v1/config/save', { callbackUrl: url, retryTimes: 5, retryDelay: 2000, signSecret: cfg.webhook.secret });
+      return print('Webhook saved. Now run "subscribe" if you have not already.');
+    }
+    case 'webhook:query':
+      return print(await hct().call('/api/hccgw/webhook/v1/config/query', {}));
+    case 'webhook:delete':
+      await hct().call('/api/hccgw/webhook/v1/config/delete', {});
+      return print('Webhook deleted.');
+    case 'person':
+      if (!args[0]) throw new Error('Usage: person <personId>');
+      return print(await hct().call('/api/hccgw/person/v1/persons/get', { personId: args[0] }));
+    case 'sms:test': {
+      const to = normalizePhone(args[0], cfg.defaultCountryCode);
+      if (!to) throw new Error('Usage: sms:test <phone> [message]');
+      const text = toGsm7(args.slice(1).join(' ') || 'Test message from HCT attendance SMS.');
+      return print({ to, ...(await celcom().send(to, text)) });
+    }
+    case 'sms:balance':
+      return print(await celcom().getBalance());
+    case 'sms:dlr':
+      if (!args[0]) throw new Error('Usage: sms:dlr <messageId>');
+      return print(await celcom().getDeliveryReport(args[0]));
+    case 'simulate': {
+      if (!args[0]) throw new Error('Usage: simulate <payload.json>');
+      const payload = JSON.parse(readFileSync(args[0], 'utf8'));
+      const store = new Store(':memory:');
+      const sms = new DryRunSmsProvider();
+      const live = cfg.hct.appKey ? hct() : null; // phone lookups only if HCT is configured
+      // Replay with the clock set just after the latest event, so age-based rules behave as they would live.
+      const events = extractAttendanceEvents(payload);
+      const clock = Math.max(...events.map(e => e.occurredAt), 0) + 5_000;
+      store.enqueue(events, clock);
+      setLogLevel('info');
+      await new Processor({ cfg, store, hct: live, sms, now: () => clock }).drain();
+      return print({ events: events.length, wouldSend: sms.sent, log: store.recent() });
+    }
+    case 'status': {
+      const store = new Store(cfg.dbPath);
+      return print({ counts: store.statusCounts(), recent: store.recent() });
+    }
+    default:
+      print(HELP);
+  }
+}
+
+main().catch(err => {
+  console.error(`Error: ${(err as Error).message}`);
+  process.exitCode = 1;
+});

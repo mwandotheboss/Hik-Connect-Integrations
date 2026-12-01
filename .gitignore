@@ -147,3 +147,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Hikvision vendor files (proprietary; obtain from Hikvision support - do not redistribute)
+Hik-Connect for Teams OpenAPI Developer Guide*.pdf
+Hik-Connect for Teams Network SDK*.zip
+*.aar
+*.7z
+vendor/

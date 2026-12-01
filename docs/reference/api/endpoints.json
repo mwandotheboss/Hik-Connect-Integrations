@@ -1,0 +1,986 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/hccgw/platform/v1/token/get",
+    "file": "01-system-related.md",
+    "anchor": "post-api-hccgw-platform-v1-token-get",
+    "summary": "Get the authentication token for calling the development platform via appkey(AK) and appSecret(SK) verification.",
+    "section": "System-Related Services"
+  },
+  {
+    "method": "GET",
+    "path": "/api/hccgw/platform/v1/systemproperties",
+    "file": "01-system-related.md",
+    "anchor": "get-api-hccgw-platform-v1-systemproperties",
+    "summary": "Get the Hik Connect for Teams platform information.",
+    "section": "System-Related Services"
+  },
+  {
+    "method": "GET",
+    "path": "/api/hccgw/platform/v1/servicepackage",
+    "file": "01-system-related.md",
+    "anchor": "get-api-hccgw-platform-v1-servicepackage",
+    "summary": "Get the package usage information (package type, total purchases, etc.) of the Hik Connect for Teams platform where the current user is logged in.",
+    "section": "System-Related Services"
+  },
+  {
+    "method": "GET",
+    "path": "/api/hccgw/platform/v1/streamtoken/get",
+    "file": "01-system-related.md",
+    "anchor": "get-api-hccgw-platform-v1-streamtoken-get",
+    "summary": "Get the Hik-Connect streaming token via the current account, and stream via Hik-Connect SDK according to the information returned by the API.",
+    "section": "System-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/platform/v1/users/get",
+    "file": "01-system-related.md",
+    "anchor": "post-api-hccgw-platform-v1-users-get",
+    "summary": "Get the system user list via the current account.",
+    "section": "System-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/devices/add",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-devices-add",
+    "summary": "Add device by specifying the device serial No., etc.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/devices/update",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-devices-update",
+    "summary": "Edit device information.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/devices/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-devices-get",
+    "summary": "Get the device list by specifying device information.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/devicedetail/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-devicedetail-get",
+    "summary": "Search for and get the device information by device serial No.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/devices/delete",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-devices-delete",
+    "summary": "Delete device by the specifying device ID, etc.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/device/capturePic",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-device-capturepic",
+    "summary": "Capture pictures by camera channel.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/device/{deviceId}/refresh",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-device-deviceid-refresh",
+    "summary": "Synchronously refresh device status.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/add",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-add",
+    "summary": "Add area by specifying area-related information.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-get",
+    "summary": "Get the area list.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areadetail/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areadetail-get",
+    "summary": "Get area information by specifying area ID.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/resources/add",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-resources-add",
+    "summary": "Add resource to area by specifying the resource information.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/resources/delete",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-resources-delete",
+    "summary": "Delete resources from an area by resource IDs.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/cameras/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-cameras-get",
+    "summary": "Get camera list by specifying the camera information.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/alarmoutputs/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-alarmoutputs-get",
+    "summary": "Get the information of alarm output resource.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/alarminputs/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-alarminputs-get",
+    "summary": "Get information of alarm input resources.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/alarminputs/status/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-alarminputs-status-get",
+    "summary": "Get the alarm input status.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/alarmoutputs/control",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-alarmoutputs-control",
+    "summary": "Edit alarm output status.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/alarmoutputs/status/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-alarmoutputs-status-get",
+    "summary": "Get alarm output status.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/cameras/thumbnail/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-cameras-thumbnail-get",
+    "summary": "Get camera thumbnail by specifying camera information.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/doors/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-doors-get",
+    "summary": "Get door information.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/timezone/get",
+    "file": "02-resource-related.md",
+    "anchor": "post-api-hccgw-resource-v1-timezone-get",
+    "summary": "Get the time zone list.",
+    "section": "Resource-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/mq/subscribe",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-mq-subscribe",
+    "summary": "Subscribe to alarm information.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/mq/messages",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-mq-messages",
+    "summary": "Get alarm information.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/mq/messages/complete",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-mq-messages-complete",
+    "summary": "Confirm that alarms are received by specifying the batchId.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/alarmrules/add",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-alarmrules-add",
+    "summary": "Configure alarm rules.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/alarmrules/get",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-alarmrules-get",
+    "summary": "Get the list of alarm rules.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/alarmrules/update",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-alarmrules-update",
+    "summary": "Edit alarm rules.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/alarmpriorities/get",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-alarmpriorities-get",
+    "summary": "Get the alarm priority list.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/receivingschedules/get",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-receivingschedules-get",
+    "summary": "Get the list of alarm arming schedule templates.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/alarmlinkage/add",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-alarmlinkage-add",
+    "summary": "Configure alarm linkage.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/alarmlog",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-alarmlog",
+    "summary": "Get the list of alarm logs.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/alarm/v1/voltagesetting/set",
+    "file": "03-alarm-related.md",
+    "anchor": "post-api-hccgw-alarm-v1-voltagesetting-set",
+    "summary": "Edit the low battery threshold of solar-powered cameras.",
+    "section": "Alarm-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/rawmsg/v1/mq/subscribe",
+    "file": "04-message-related.md",
+    "anchor": "post-api-hccgw-rawmsg-v1-mq-subscribe",
+    "summary": "Subscribe to messages.",
+    "section": "Message-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/rawmsg/v1/mq/messages",
+    "file": "04-message-related.md",
+    "anchor": "post-api-hccgw-rawmsg-v1-mq-messages",
+    "summary": "After you subscribe to messages, you can get messages manually from the device.",
+    "section": "Message-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/rawmsg/v1/mq/messages/complete",
+    "file": "04-message-related.md",
+    "anchor": "post-api-hccgw-rawmsg-v1-mq-messages-complete",
+    "summary": "Confirm that message consuming is finished according to the input batchId.",
+    "section": "Message-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/video/v1/recordsettings/get",
+    "file": "05-video-related.md",
+    "anchor": "post-api-hccgw-video-v1-recordsettings-get",
+    "summary": "Get the recording schedule.",
+    "section": "Video-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/video/v1/live/address/get",
+    "file": "05-video-related.md",
+    "anchor": "post-api-hccgw-video-v1-live-address-get",
+    "summary": "Get the address of live view or playback.",
+    "section": "Video-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/video/v1/record/element/search",
+    "file": "05-video-related.md",
+    "anchor": "post-api-hccgw-video-v1-record-element-search",
+    "summary": "Search for playback segments.",
+    "section": "Video-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/video/v1/video/save",
+    "file": "05-video-related.md",
+    "anchor": "post-api-hccgw-video-v1-video-save",
+    "summary": "Trigger the standard MP4 recording storage function of device, and generate the download URL.",
+    "section": "Video-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/video/v1/video/download/url",
+    "file": "05-video-related.md",
+    "anchor": "post-api-hccgw-video-v1-video-download-url",
+    "summary": "Get the video upload status and downloading URL.",
+    "section": "Video-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/video/v1/video/device/wakeup",
+    "file": "05-video-related.md",
+    "anchor": "post-api-hccgw-video-v1-video-device-wakeup",
+    "summary": "Wake up a specified solar-powered camera.",
+    "section": "Video-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/build/search",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-build-search",
+    "summary": "Search for buildings.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/room/search",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-room-search",
+    "summary": "Search for rooms.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/video/v1/isapi/proxypass",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-video-v1-isapi-proxypass",
+    "summary": "Transmit ISAPI protocol transparently.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/proxy/v1/isapi/proxypass",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-proxy-v1-isapi-proxypass",
+    "summary": "Transmit ISAPI protocol transparently.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/proxy/v1/areas/alarminputs/status/get",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-proxy-v1-areas-alarminputs-status-get",
+    "summary": "Get alarm input status.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/person/search",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-person-search",
+    "summary": "Search for residents.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/person/add",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-person-add",
+    "summary": "Add a resident.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/person/update",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-person-update",
+    "summary": "Update a resident.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/person/delete",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-person-delete",
+    "summary": "Delete a resident.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/tempauth/get",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-tempauth-get",
+    "summary": "Get temporary passes.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/tempauth/list",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-tempauth-list",
+    "summary": "Search for temporary passes.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/tempauth/add",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-tempauth-add",
+    "summary": "Add temporary passes.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/tempauth/update",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-tempauth-update",
+    "summary": "Update temporary passes.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vims/v1/tempauth/delete",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-vims-v1-tempauth-delete",
+    "summary": "Delete temporary passes.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/devcall/v1/call/receive",
+    "file": "06-video-intercom.md",
+    "anchor": "post-api-hccgw-devcall-v1-call-receive",
+    "summary": "Respond to calls.",
+    "section": "Video Intercom Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acs/v1/remote/control",
+    "file": "07-access-control.md",
+    "anchor": "post-api-hccgw-acs-v1-remote-control",
+    "summary": "Open door remotely.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "GET",
+    "path": "/api/hccgw/acs/v1/encryptinfo/get",
+    "file": "07-access-control.md",
+    "anchor": "get-api-hccgw-acs-v1-encryptinfo-get",
+    "summary": "Get system Bluetooth encryption key.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acs/v1/event/certificaterecords/search",
+    "file": "07-access-control.md",
+    "anchor": "post-api-hccgw-acs-v1-event-certificaterecords-search",
+    "summary": "Search for access control card swiping records.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/accesslevel/list",
+    "file": "07-access-control.md",
+    "anchor": "post-api-hccgw-acspm-v1-accesslevel-list",
+    "summary": "Get access level list of the system by condition.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/maintain/overview/person/{id}/elementdetail",
+    "file": "07-access-control.md",
+    "anchor": "post-api-hccgw-acspm-v1-maintain-overview-person-id-elementdetail",
+    "summary": "Get access level apply information of the person according to person ID.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/accesslevel/person/add",
+    "file": "07-access-control.md",
+    "anchor": "post-api-hccgw-acspm-v1-accesslevel-person-add",
+    "summary": "Add access level by person.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/accesslevel/person/delete",
+    "file": "07-access-control.md",
+    "anchor": "post-api-hccgw-acspm-v1-accesslevel-person-delete",
+    "summary": "Remove access level by person.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/accesslevel/person/modify",
+    "file": "07-access-control.md",
+    "anchor": "post-api-hccgw-acspm-v1-accesslevel-person-modify",
+    "summary": "Assign access level by person.",
+    "section": "Access Control Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/groups/search",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-groups-search",
+    "summary": "Get the department (person group) list.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/groups/add",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-groups-add",
+    "summary": "Add a department (person group).",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/groups/update",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-groups-update",
+    "summary": "Edit the department (person group).",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/groups/delete",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-groups-delete",
+    "summary": "Delete a department (person group).",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/add",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-add",
+    "summary": "Add a person on the platform.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/update",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-update",
+    "summary": "Update person's basic information.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/photo",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-photo",
+    "summary": "Update face pictures of persons.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/fingercollect",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-fingercollect",
+    "summary": "Collect fingerprints of persons.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/updatefingers",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-updatefingers",
+    "summary": "Update fingerprints of persons.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/cardcollect",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-cardcollect",
+    "summary": "Collect card information of persons.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/updatecards",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-updatecards",
+    "summary": "Update cards information of persons.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/updatepincode",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-updatepincode",
+    "summary": "Update PIN code.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/get",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-get",
+    "summary": "View the information (face picture, card, fingerprint, etc.) of a single person.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/delete",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-delete",
+    "summary": "Delete persons.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/quick/add",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-quick-add",
+    "summary": "Add a person quickly, and apply the PIN code and face picture information of the person to the device.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/list",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-list",
+    "summary": "Search for person list.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/person/v1/persons/qrcode",
+    "file": "08-person-related.md",
+    "anchor": "post-api-hccgw-person-v1-persons-qrcode",
+    "summary": "Get person's QR code.",
+    "section": "Person-Related Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/vehicles/add",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-vehicles-add",
+    "summary": "Add vehicle resources.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/vehicles/{id}/update",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-vehicles-id-update",
+    "summary": "Edit vehicle information.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/areas/vehicles/get",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-resource-v1-areas-vehicles-get",
+    "summary": "Search for vehicle resources.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/picture/uploadparam/get",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-resource-v1-picture-uploadparam-get",
+    "summary": "Get the picture upload parameters.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/resource/v1/accstatus/search",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-resource-v1-accstatus-search",
+    "summary": "Get the vehicle ACC status.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driver/batchquery",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-driver-batchquery",
+    "summary": "Batch search for driver information.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driver/add",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-driver-add",
+    "summary": "Add driver.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driver/update",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-driver-update",
+    "summary": "Edit driver.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driver/batchdel",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-driver-batchdel",
+    "summary": "Batch delete drivers.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driverGroup/batchquery",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-drivergroup-batchquery",
+    "summary": "Batch search for driver group information.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driverGroup/add",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-drivergroup-add",
+    "summary": "Add driver group.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driverGroup/update",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-drivergroup-update",
+    "summary": "Edit driver group.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driverGroup/batchdel",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-drivergroup-batchdel",
+    "summary": "Batch delete driver groups.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driverFace/distribution",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-driverface-distribution",
+    "summary": "Apply driver's face pictures.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/vehicle/v1/driverFace/status/query",
+    "file": "09-on-board-monitoring.md",
+    "anchor": "post-api-hccgw-vehicle-v1-driverface-status-query",
+    "summary": "Search for the applying status of driver's face picture.",
+    "section": "On-Board Monitoring Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/attendance/v1/report/totaltimecard/list",
+    "file": "10-attendance.md",
+    "anchor": "post-api-hccgw-attendance-v1-report-totaltimecard-list",
+    "summary": "Search for Total Time Card.",
+    "section": "Attendance Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/maintain/v1/offline/info/list",
+    "file": "11-maintenance.md",
+    "anchor": "post-api-hccgw-maintain-v1-offline-info-list",
+    "summary": "Search for resources that are offline within a specified time period.",
+    "section": "Maintenance Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/maintenance/v1/list/device/detail",
+    "file": "11-maintenance.md",
+    "anchor": "post-api-hccgw-maintenance-v1-list-device-detail",
+    "summary": "Get the device maintenance status details.",
+    "section": "Maintenance Services"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/bi/v1/store/report/peopleflow",
+    "file": "12-bi.md",
+    "anchor": "post-api-hccgw-bi-v1-store-report-peopleflow",
+    "summary": "Search for the customer traffic data.",
+    "section": "BI Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/bi/v1/anpr/nameList/list",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-bi-v1-anpr-namelist-list",
+    "summary": "Search for lists manually created by users on Hik Connect for Teams.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/bi/v1/licensePlate/add",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-bi-v1-licenseplate-add",
+    "summary": "Add license plates to a name list.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/bi/v1/nameList/detail",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-bi-v1-namelist-detail",
+    "summary": "Search for the details of a vehicle list.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/bi/v1/licensePlate/update",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-bi-v1-licenseplate-update",
+    "summary": "Edit a license plate.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/anpr/v1/remove/scrip/licensePlate",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-anpr-v1-remove-scrip-licenseplate",
+    "summary": "Delete license plates.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/anpr/v1/licensePlate/apply/manual",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-anpr-v1-licenseplate-apply-manual",
+    "summary": "Re-apply license plates.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/bi/v1/anpr/passing/record/search",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-bi-v1-anpr-passing-record-search",
+    "summary": "Search for passing vehicle records.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/bi/v1/anpr/barrierGate/control",
+    "file": "13-anpr.md",
+    "anchor": "post-api-hccgw-bi-v1-anpr-barriergate-control",
+    "summary": "Control the barrier gate.",
+    "section": "ANPR Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/webhook/v1/config/query",
+    "file": "14-webhook.md",
+    "anchor": "post-api-hccgw-webhook-v1-config-query",
+    "summary": "Get the message push configuration.",
+    "section": "Webhook Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/webhook/v1/config/save",
+    "file": "14-webhook.md",
+    "anchor": "post-api-hccgw-webhook-v1-config-save",
+    "summary": "Save message push configurations.",
+    "section": "Webhook Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/webhook/v1/config/delete",
+    "file": "14-webhook.md",
+    "anchor": "post-api-hccgw-webhook-v1-config-delete",
+    "summary": "Delete message push configurations.",
+    "section": "Webhook Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/template/list",
+    "file": "15-access-level.md",
+    "anchor": "post-api-hccgw-acspm-v1-template-list",
+    "summary": "Get the schedule template list.",
+    "section": "Access Level Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/access/level/add",
+    "file": "15-access-level.md",
+    "anchor": "post-api-hccgw-acspm-v1-access-level-add",
+    "summary": "Add an access level.",
+    "section": "Access Level Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/access/level/update",
+    "file": "15-access-level.md",
+    "anchor": "post-api-hccgw-acspm-v1-access-level-update",
+    "summary": "Edit the access level.",
+    "section": "Access Level Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/access/level/{id}/delete",
+    "file": "15-access-level.md",
+    "anchor": "post-api-hccgw-acspm-v1-access-level-id-delete",
+    "summary": "Delete an access level.",
+    "section": "Access Level Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/access/level/{id}/res/add",
+    "file": "15-access-level.md",
+    "anchor": "post-api-hccgw-acspm-v1-access-level-id-res-add",
+    "summary": "Add resources to an access level.",
+    "section": "Access Level Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/access/level/{id}/res/delete",
+    "file": "15-access-level.md",
+    "anchor": "post-api-hccgw-acspm-v1-access-level-id-res-delete",
+    "summary": "Delete resources from an access level.",
+    "section": "Access Level Related"
+  },
+  {
+    "method": "POST",
+    "path": "/api/hccgw/acspm/v1/access/level/delete",
+    "file": "15-access-level.md",
+    "anchor": "post-api-hccgw-acspm-v1-access-level-delete",
+    "summary": "Batch delete access levels.",
+    "section": "Access Level Related"
+  }
+]

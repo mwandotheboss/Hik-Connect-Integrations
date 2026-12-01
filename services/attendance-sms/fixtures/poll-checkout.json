@@ -1,0 +1,37 @@
+{
+  "batchId": "5823e397664b41e677fab5c4ee6e8c3f",
+  "remainingNumber": 0,
+  "event": [
+    {
+      "basicInfo": {
+        "occurrenceTime": "2026-12-01 17:31:55",
+        "systemId": "855362005e074fbba3f2400d7fba3670",
+        "msgType": "Msg110003",
+        "device": { "id": "0d961d4a05264d4b848522d3414eca3a", "name": "Exit Reader", "category": "accessControllerDevice" }
+      },
+      "data": {
+        "openDoorInfo": {
+          "event": {
+            "basicInfo": {
+              "eventType": 110003,
+              "occurTime": "2026-12-01T17:31:55+03:00",
+              "deviceSerial": "FZ0000002",
+              "deviceName": "Exit Reader",
+              "areaName": "Head Office",
+              "serialNo": 9001,
+              "currentEvent": 1
+            },
+            "intelliInfo": {
+              "personId": "549648292066532352",
+              "firstName": "Jane",
+              "lastName": "Doe",
+              "phoneNum": "",
+              "authResult": 1,
+              "attendanceStatus": 2
+            }
+          }
+        }
+      }
+    }
+  ]
+}

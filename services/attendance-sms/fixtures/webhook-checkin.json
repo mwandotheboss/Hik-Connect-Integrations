@@ -1,0 +1,55 @@
+{
+  "batchId": "406c44ec5ac34d72842f8c724b5c6684",
+  "list": [
+    {
+      "type": "event",
+      "basicInfo": {
+        "device": { "id": "ac56cc2674d645d6b91313aeaa7c07da", "name": "Front Door Terminal", "category": "accessControllerDevice", "deviceSerial": "FZ0000001" },
+        "systemId": "593fbd35224641bb8acc3305cd9cfd9a",
+        "eventType": "110013",
+        "occurrenceTime": "2026-12-01T08:02:07+03:00"
+      },
+      "data": {
+        "openDoorInfo": {
+          "event": {
+            "basicInfo": {
+              "areaId": "9411b6ec380447d7aa016d2256e9939a",
+              "areaName": "Head Office",
+              "category": "2002",
+              "deviceId": "ac56cc2674d645d6b91313aeaa7c07da",
+              "serialNo": 484,
+              "systemId": "593fbd35224641bb8acc3305cd9cfd9a",
+              "channelNo": 1,
+              "elementId": "c3720af986524bc3bca234f12ce7a66e",
+              "eventType": 110013,
+              "occurTime": "2026-12-01T08:02:07+03:00",
+              "deviceName": "Front Door Terminal",
+              "elementName": "Front Door",
+              "elementType": 1002,
+              "cardReaderId": "01880a28e24945d0a20c3c3a556e30d3",
+              "currentEvent": 1,
+              "deviceSerial": "FZ0000001"
+            },
+            "intelliInfo": {
+              "groupId": "590856019023211520",
+              "fullPath": "Example Ltd/Operations",
+              "firstName": "Jane",
+              "lastName": "Doe",
+              "personId": "549648292066532352",
+              "phoneNum": "0700000001",
+              "authResult": 1,
+              "cardNumber": "0000000001",
+              "personPicUrl": "",
+              "attendanceStatus": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "alarm",
+      "guid": "2200252220dc4f34b0fa41c550a8a7da",
+      "eventSource": { "eventType": "10000", "sourceName": "Camera 01" }
+    }
+  ]
+}
