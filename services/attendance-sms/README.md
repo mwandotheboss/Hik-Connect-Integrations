@@ -1,15 +1,16 @@
-# attendance-sms: check-in/check-out SMS for Hik-Connect for Teams (Celcom Africa)
+# attendance-sms: check-in/check-out SMS for Hik-Connect for Teams
 
-A small service that texts employees when they **check in or out** on a Hik-Connect for Teams (HCT) attendance terminal, using the **[Celcom Africa](https://celcomafrica.com/developers) SMS API**.
+A small service that texts employees when they **check in or out** on a Hik-Connect for Teams (HCT) attendance terminal, through **the SMS gateway of your choice**.
 
 > *"Hi Jane, you checked IN at Head Office at 08:02 on 01 Dec."*
 
 It implements the design in [docs/use-cases/attendance-sms-notifications.md](../../docs/use-cases/attendance-sms-notifications.md).
 
 - **No runtime dependencies.** Runs on Node.js ≥ 22.18 using built-in TypeScript type stripping, `fetch`, `node:http`, `node:sqlite` and `node:test`.
+- **Any SMS gateway.** Built-in adapters for Africa's Talking, Celcom Africa and Twilio, a generic HTTP adapter for everything else, and a small interface for adding your own. Pick one with `SMS_PROVIDER`.
 - **Webhook or polling** intake from HCT.
 - **Durable SQLite inbox** with idempotent processing, so duplicate deliveries never cause duplicate SMS.
-- **Safety rules:** successful authentications only, cool-down between repeats, stale-event guard for devices that were offline, a daily cap per person, and retries with backoff for temporary Celcom errors.
+- **Safety rules:** successful authentications only, cool-down between repeats, stale-event guard for devices that were offline, a daily cap per person, and retries with backoff for temporary gateway errors.
 - **Dry-run mode by default.** Nothing is sent until you set `SMS_DRY_RUN=false`.
 
 ## How it works
@@ -19,7 +20,7 @@ flowchart LR
   T[Terminal] --> H[HCT]
   H -- "webhook POST /hct<br/>or rawmsg polling" --> I[(SQLite inbox)]
   I --> P["Processor<br/>granted? check-in/out?<br/>cool-down / cap / stale<br/>phone (event → persons/get)"]
-  P --> C["Celcom<br/>POST /sendsms/"]
+  P --> C["SMS gateway<br/>(SMS_PROVIDER)"]
 ```
 
 | File | Role |
@@ -31,7 +32,9 @@ flowchart LR
 | `src/hct/poller.ts` | Subscribe → pull → store → `complete` loop |
 | `src/server.ts` | Webhook endpoint (GET verification and POST batches) and `/healthz` |
 | `src/processor.ts` | The business rules |
-| `src/sms/celcom.ts` | Celcom client: send, delivery report, balance |
+| `src/sms/index.ts` | Picks the adapter from `SMS_PROVIDER` |
+| `src/sms/provider.ts` | The `SmsProvider` interface, dry-run provider, shared HTTP helper |
+| `src/sms/africastalking.ts`, `celcom.ts`, `twilio.ts`, `http.ts` | Gateway adapters |
 | `src/sms/text.ts` | Phone normalisation (`2547…`), GSM-7 clean-up, templates |
 | `src/store.ts` | SQLite inbox, notification log, cool-downs, caps, phone cache |
 | `src/cli.ts` | Admin commands |
@@ -47,7 +50,7 @@ Have these ready. Each takes anywhere from minutes (Node.js) to a few days (AK/S
 | 3 | Staff added as **persons with phone numbers**, in an **access level** that includes the terminals | HCT web client → Person / Access Level | A test swipe is **granted** on the terminal |
 | 4 | Terminals set up to report **check-in / check-out** (optional but recommended) | Terminal attendance mode, or HCT attendance rules ([design doc §2](../../docs/use-cases/attendance-sms-notifications.md#2-prerequisites-in-hik-connect-for-teams)) | Step 5 below shows `attendanceStatus` 1 or 2 |
 | 5 | **HCT OpenAPI AK/SK** | Hikvision technical support or your distributor | Step 3 below |
-| 6 | **Celcom Africa** API key, Partner ID, an **approved sender ID**, and SMS credit | [celcomafrica.com](https://celcomafrica.com) dashboard → "GET API KEY & PARTNER ID" | Step 4 below |
+| 6 | An **SMS gateway account**: API credentials, an **approved sender ID**, and credit. Any gateway works ([supported options](#sms-gateways)) | Your SMS provider | Step 4 below |
 
 ## Setup, step by step
 
@@ -61,7 +64,7 @@ cd Hik-Connect-Integrations/services/attendance-sms
 npm test
 ```
 
-✅ **Expected:** `# pass 32` and `# fail 0`. No `npm install` is needed to run the service, because it has no runtime dependencies. Run `npm install` only if you want `npm run typecheck` or editor type hints.
+✅ **Expected:** `# pass 39` and `# fail 0`. No `npm install` is needed to run the service, because it has no runtime dependencies. Run `npm install` only if you want `npm run typecheck` or editor type hints.
 
 ### Step 2: Create your `.env`
 
@@ -79,10 +82,10 @@ Open `.env` and fill in at least:
 HCT_BASE_URL=https://ieu-team.hikcentralconnect.com   # your region's HCT address
 HCT_APP_KEY=...                                      # AK from Hikvision
 HCT_SECRET_KEY=...                                   # SK from Hikvision
-CELCOM_API_KEY=...
-CELCOM_PARTNER_ID=...
-CELCOM_SHORTCODE=...                                 # your approved sender ID
+SMS_PROVIDER=...                                     # africastalking | celcom | http | twilio
 ```
+
+Then fill in the block for your gateway in `.env`. Only that block is needed; see [SMS gateways](#sms-gateways).
 
 Leave `SMS_DRY_RUN=true` for now. Every other setting is explained in [.env.example](.env.example) and in [Configuration](#configuration) below. `.env` is in `.gitignore`, so it won't be committed.
 
@@ -99,17 +102,17 @@ npm run cli -- devices
 
 Write down the terminals' `serialNo` values. You'll need them if the terminals don't report check-in/check-out (step 5).
 
-### Step 4: Check Celcom
+### Step 4: Check your SMS gateway
 
 ```bash
-npm run cli -- sms:balance
 npm run cli -- sms:test 0712345678 "Hello from the attendance service"
-npm run cli -- sms:dlr <messageid from the previous command>
+npm run cli -- sms:balance                 # if your adapter supports it
+npm run cli -- sms:dlr <messageId>        # if your adapter supports it
 ```
 
-✅ **Expected:** `sms:test` prints the number it sent to and a `messageId`, and the SMS arrives on the phone. `sms:test` **always sends**, even in dry-run mode, so use your own number.
+✅ **Expected:** `sms:test` prints the provider, the number it sent to and a `messageId`, and the SMS arrives on the phone. `sms:test` **always sends**, even in dry-run mode, so use your own number.
 
-❌ If it fails, look up the code in [Troubleshooting → Celcom Africa SMS](../../docs/troubleshooting.md#celcom-africa-sms).
+❌ If it fails, see [Troubleshooting → SMS gateway](../../docs/troubleshooting.md#sms-gateway).
 
 ### Step 5: Run in dry-run mode and swipe a terminal
 
@@ -183,9 +186,9 @@ Run `npm run cli` with no arguments to list them.
 | `person <personId>` | Shows a person from HCT, to check the phone number |
 | `subscribe` / `unsubscribe` | Starts or stops the "access granted" message subscription (the poller subscribes automatically) |
 | `webhook:save <url>` / `webhook:query` / `webhook:delete` | Manages the HCT webhook |
-| `sms:test <phone> [message]` | Sends a real test SMS through Celcom (ignores dry-run) |
-| `sms:balance` | Shows the Celcom balance |
-| `sms:dlr <messageId>` | Shows the Celcom delivery report |
+| `sms:test <phone> [message]` | Sends a real test SMS through `SMS_PROVIDER` (ignores dry-run) |
+| `sms:balance` | Shows the gateway balance (Africa's Talking, Celcom, Twilio) |
+| `sms:dlr <messageId>` | Shows a delivery report (Celcom, Twilio) |
 | `simulate <payload.json>` | Replays a saved HCT payload in dry-run, without touching the database |
 | `status` | Shows inbox counts and the last 20 events with their outcome |
 
@@ -197,6 +200,7 @@ All settings are environment variables, documented in [.env.example](.env.exampl
 |---|---|---|
 | `HCT_DELIVERY` | `poll` | `poll` or `webhook` |
 | `SMS_DRY_RUN` | `true` | Log instead of sending |
+| `SMS_PROVIDER` | – | `africastalking`, `celcom`, `http` or `twilio` (see [SMS gateways](#sms-gateways)) |
 | `DEFAULT_COUNTRY_CODE` | `254` | Turns `07…` / `01…` into `2547…` / `2541…` |
 | `SITE_TIMEZONE` | `Africa/Nairobi` | Time shown in messages; defines "today" |
 | `COOLDOWN_SECONDS` | `120` | Ignore repeat swipes in the same direction |
@@ -211,25 +215,58 @@ All settings are environment variables, documented in [.env.example](.env.exampl
 
 | Status | Detail | Meaning |
 |---|---|---|
-| `SENT` | – | SMS accepted by Celcom (`sms_id` = Celcom `messageid`) |
+| `SENT` | – | SMS accepted by the gateway (`sms_id` = the gateway's message ID) |
 | `SKIPPED` | `auth_not_successful`, `event_type_N_not_granted` | Not a successful "access granted" event |
 | `SKIPPED` | `attendance_status_3`–`6` | Break or overtime swipe (no SMS by design) |
 | `SKIPPED` | `not_first_swipe_of_day`, `no_direction` | Status 0, and the fallback rules said no |
 | `SKIPPED` | `cooldown`, `daily_cap` | Anti-spam rules |
 | `SKIPPED` | `stale_offline_event`, `too_old` | Swipe happened too long ago |
 | `SKIPPED` | `no_phone` | No usable phone number in the event or in HCT |
-| `PENDING` | `sms_failed: …` | Waiting to retry (Celcom `4090`, `1004`, `1005`, `1007`, network or HTTP 5xx) |
-| `FAILED` | `sms_failed: 1001/1003/1006…` | Permanent error: invalid sender ID, invalid number, bad credentials |
+| `PENDING` | `sms_failed: …` | Waiting to retry: a temporary gateway error, low credit, a network error, HTTP 429 or 5xx |
+| `FAILED` | `sms_failed: …` | Permanent error, such as an invalid sender ID, an invalid number or bad credentials. The code is the gateway's own |
 
-## Celcom API notes
+## SMS gateways
 
-This client follows [celcomafrica.com/developers](https://celcomafrica.com/developers):
+Set `SMS_PROVIDER` and the matching variables in `.env` ([.env.example](.env.example) lists them all). Adapters are listed alphabetically; none is preferred.
 
-- Sends with `POST https://isms.celcomafrica.com/api/services/sendsms/` and JSON `{apikey, partnerID, shortcode, mobile, message, pass_type: "plain"}`.
-- **Phone format:** the docs aren't consistent (`2547…` in the parameter table, `07…` in code samples). The service always sends international digits without `+`, e.g. `254712345678`. Verify this with your first `sms:test`.
-- The sample response spells the status field `respose-code` (sic) in one place and `response-code` in others. Both are accepted.
-- Messages must be GSM-7. Text is cleaned automatically (accents and smart quotes are converted), and messages longer than one segment (160 characters) are logged as a warning.
-- Delivery-report and balance response formats aren't documented, so the CLI prints them raw.
+| `SMS_PROVIDER` | Gateway | Variables | Balance / delivery report |
+|---|---|---|---|
+| `africastalking` | Africa's Talking | `AT_USERNAME`, `AT_API_KEY`, optional `AT_SENDER_ID`, `AT_BASE_URL` (sandbox) | Balance |
+| `celcom` | Celcom Africa | `CELCOM_API_KEY`, `CELCOM_PARTNER_ID`, `CELCOM_SHORTCODE` | Both |
+| `http` | **Any other gateway**, or your own relay | `SMS_HTTP_URL`, optional `SMS_HTTP_AUTHORIZATION`, `SMS_HTTP_FROM` | – |
+| `twilio` | Twilio | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Both |
+
+What every adapter gets: the number as international digits (`254712345678`; adapters that need `+` add it), and text already cleaned to GSM-7 (accents and smart quotes converted). Messages longer than one segment (160 characters) are logged as a warning.
+
+### The generic `http` adapter
+
+Use it for a gateway without a built-in adapter, usually through a small relay (a serverless function, for example) that translates the request:
+
+```http
+POST {SMS_HTTP_URL}
+Authorization: {SMS_HTTP_AUTHORIZATION}
+Content-Type: application/json
+
+{ "to": "254712345678", "toE164": "+254712345678", "message": "Hi Jane, you checked IN...", "from": "ACME", "reference": "FZ1:1234" }
+```
+
+Any 2xx response counts as accepted. If the body is JSON with `messageId`, `id` or `message_id`, that's stored as the message ID. HTTP 429 and 5xx are retried; other errors are permanent.
+
+### Using another SMS gateway
+
+To add a native adapter:
+
+1. Create `src/sms/<gateway>.ts` with a class implementing `SmsProvider` from [`src/sms/provider.ts`](src/sms/provider.ts). `send()` returns `{ messageId }` or throws `SmsError(code, message, retryable)`. Mark low-credit and temporary errors as retryable so messages go out later.
+2. Add it to `SMS_ADAPTERS` in [`src/sms/index.ts`](src/sms/index.ts), with its required variables.
+3. Document the variables in `.env.example`, and add tests next to [`test/sms-adapters.test.ts`](test/sms-adapters.test.ts).
+
+Pull requests with new adapters are welcome.
+
+### Gateway notes
+
+- **Africa's Talking:** use `AT_USERNAME=sandbox` with `AT_BASE_URL=https://api.sandbox.africastalking.com` to test without sending real SMS. Status codes 100–102 mean accepted; 405 (insufficient balance) is retried.
+- **Celcom Africa:** its docs are inconsistent on the phone format (`2547…` vs `07…`) and spell the status field `respose-code` in one sample. The adapter sends `2547…` and accepts both spellings. Delivery-report and balance formats aren't documented, so the CLI prints them raw.
+- **Twilio:** `TWILIO_FROM` can be a number, an alphanumeric sender ID (where the destination country allows it) or a Messaging Service SID (`MG…`).
 
 ## Production checklist
 
@@ -237,6 +274,6 @@ This client follows [celcomafrica.com/developers](https://celcomafrica.com/devel
 - [ ] Run under a process manager (systemd, PM2, Docker, a container platform) with restart on failure.
 - [ ] Put `DB_PATH` on persistent storage, and back it up if you need the notification log for audits.
 - [ ] Expose only the webhook path publicly, over HTTPS.
-- [ ] Alert on `FAILED` rows and on Celcom code `1004` (low credits).
+- [ ] Alert on `FAILED` rows and on low SMS credit (most adapters retry while credit is low, so messages pile up as `PENDING`).
 - [ ] Confirm staff consent for SMS and set a retention period for the notification log (it contains personal data).
 - [ ] Optional: a nightly reconciliation against HCT's Total Time Card report ([design doc §9](../../docs/use-cases/attendance-sms-notifications.md#9-reconciliation-and-reporting)), which is not implemented yet.

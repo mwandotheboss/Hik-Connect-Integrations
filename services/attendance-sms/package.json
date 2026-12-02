@@ -2,7 +2,7 @@
   "name": "hct-attendance-sms",
   "version": "0.1.0",
   "private": true,
-  "description": "Send an SMS (Celcom Africa) when an employee checks in or out on a Hik-Connect for Teams attendance terminal.",
+  "description": "Send an SMS through any SMS gateway when an employee checks in or out on a Hik-Connect for Teams attendance terminal.",
   "license": "MIT",
   "type": "module",
   "engines": {

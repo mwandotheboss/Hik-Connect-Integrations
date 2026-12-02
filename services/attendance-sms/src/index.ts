@@ -1,23 +1,20 @@
-// Entry point: intake (webhook or poll) -> SQLite inbox -> worker -> Celcom SMS.
+// Entry point: intake (webhook or poll) -> SQLite inbox -> worker -> SMS gateway (SMS_PROVIDER).
 import { assertRequired, loadConfig } from './config.ts';
 import { HctClient } from './hct/client.ts';
 import { runPoller } from './hct/poller.ts';
 import { log, setLogLevel } from './log.ts';
 import { Processor } from './processor.ts';
 import { createWebhookServer } from './server.ts';
-import { CelcomSmsProvider } from './sms/celcom.ts';
-import { DryRunSmsProvider, type SmsProvider } from './sms/provider.ts';
+import { createSmsProvider } from './sms/index.ts';
 import { Store } from './store.ts';
 
 const cfg = loadConfig();
 setLogLevel(cfg.logLevel);
-assertRequired(cfg, { hct: true, webhook: cfg.hct.delivery === 'webhook', celcom: true });
+assertRequired(cfg, { hct: true, webhook: cfg.hct.delivery === 'webhook' });
 
+const sms = createSmsProvider(cfg); // fails fast if the gateway isn't configured (unless SMS_DRY_RUN=true)
 const store = new Store(cfg.dbPath);
 const hct = new HctClient({ baseUrl: cfg.hct.baseUrl, appKey: cfg.hct.appKey, secretKey: cfg.hct.secretKey });
-const sms: SmsProvider = cfg.smsDryRun
-  ? new DryRunSmsProvider()
-  : new CelcomSmsProvider({ apiKey: cfg.celcom.apiKey, partnerId: cfg.celcom.partnerId, shortcode: cfg.celcom.shortcode, baseUrl: cfg.celcom.baseUrl });
 const processor = new Processor({ cfg, store, hct, sms });
 
 // ---- worker: drains the inbox when woken, and every few seconds for retries ----

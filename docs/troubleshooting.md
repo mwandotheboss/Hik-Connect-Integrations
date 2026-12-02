@@ -11,7 +11,7 @@ If you get an `errorCode` that isn't listed here, look it up in [Error codes](re
 - [Webhooks](#webhooks)
 - [Attendance events](#attendance-events)
 - [Attendance SMS service](#attendance-sms-service)
-- [Celcom Africa SMS](#celcom-africa-sms)
+- [SMS gateway](#sms-gateway)
 - [Node.js and tooling](#nodejs-and-tooling)
 - [Still stuck?](#still-stuck)
 
@@ -72,32 +72,79 @@ Run `npm run cli -- status` to see what happened to each event. The reason codes
 | Many `SKIPPED no_direction` / `not_first_swipe_of_day` | Terminals send `attendanceStatus: 0` | Map entry and exit terminals with `DEVICE_DIRECTIONS` (get serials with `npm run cli -- devices`) |
 | `SKIPPED no_phone` | No phone in the event or in HCT | Add the person's phone in HCT. Check with `npm run cli -- person <personId>` |
 | `SKIPPED cooldown` | Same person, same direction, within `COOLDOWN_SECONDS` | Expected for double swipes. Lower the value if needed |
-| `PENDING sms_failed: …` | Temporary Celcom or network error | It retries automatically (30 s, 2 min, 5 min, 10 min) |
-| `FAILED sms_failed: …` | Permanent Celcom error | See [Celcom Africa SMS](#celcom-africa-sms) below |
+| `PENDING sms_failed: …` | Temporary gateway or network error, or low credit | It retries automatically (30 s, 2 min, 5 min, 10 min) |
+| `FAILED sms_failed: …` | Permanent gateway error | See [SMS gateway](#sms-gateway) below |
 | Polling and nothing is happening | Not subscribed, or a webhook is configured | The poller subscribes on start. Run `npm run cli -- webhook:query`; if a webhook exists, switch to `HCT_DELIVERY=webhook` or delete it |
 
-## Celcom Africa SMS
+## SMS gateway
 
-Test the gateway separately first: `npm run cli -- sms:balance`, then `npm run cli -- sms:test 07XXXXXXXX`.
+Test the gateway on its own first: `npm run cli -- sms:test 07XXXXXXXX`. The error shows the gateway's own code.
 
-| Code | Meaning | Fix |
+| Symptom | Likely cause | Fix |
 |---|---|---|
-| `200` | Accepted | Check delivery with `sms:dlr <messageid>` |
-| `1001` | Invalid sender ID | `CELCOM_SHORTCODE` must be your **approved** sender ID, spelled exactly |
-| `1002` | Network not allowed | The destination network isn't enabled on your account. Contact Celcom |
-| `1003` | Invalid mobile number | Use a Kenyan number such as `0712345678` or `254712345678`. Check `DEFAULT_COUNTRY_CODE` |
-| `1004` | Low bulk credits | Top up. The service retries meanwhile |
-| `1005`, `1007` | System or gateway error | Temporary. The service retries |
-| `1006` | Invalid credentials | Check `CELCOM_API_KEY` and `CELCOM_PARTNER_ID` (dashboard → "GET API KEY & PARTNER ID") |
-| `1008` | No delivery report | Normal for some networks or very new messages. Try again later |
-| `1009` | Unsupported data type | Plain text only. The service sends `pass_type: "plain"` |
-| `1010` | Unsupported request type | Wrong endpoint or method. Check `CELCOM_BASE_URL` |
-| `4090` | Internal error (Celcom says retry after 5 minutes) | Temporary. The service retries |
-| `4091` | No partner ID | Set `CELCOM_PARTNER_ID` |
-| `4092` | No API key | Set `CELCOM_API_KEY` |
-| `4093` | Details not found | The API key and partner ID don't match an account |
+| `Set SMS_PROVIDER in .env` | No gateway chosen, and `SMS_DRY_RUN=false` | Set `SMS_PROVIDER` to `africastalking`, `celcom`, `http` or `twilio`, and fill in that block of `.env` |
+| `Missing configuration for SMS_PROVIDER=…` | That gateway's variables are empty | Fill in the variables named in the error |
+| Invalid credentials, HTTP 401 or 403 | Wrong API key, username or token, or a sandbox key used against the live API | Copy the credentials again from the gateway's dashboard. Check the base URL (sandbox vs live) |
+| Invalid sender ID | Sender ID not approved, or spelled differently | Use your **approved** sender ID exactly, or leave it empty to use the account default (where allowed) |
+| Invalid phone number | Wrong country code, or a local number the gateway can't route | Check `DEFAULT_COUNTRY_CODE` (254 for Kenya). The service sends `2547…`; adapters that need `+2547…` add the `+` |
+| Low or insufficient credit | Account balance used up | Top up. Messages wait as `PENDING` and go out on retry (until `MAX_SMS_DELAY_MINUTES`) |
+| Accepted, but the SMS never arrives | Network filtering, DND/opt-out lists, or a sender ID not allowed on that network | Check the delivery report (`npm run cli -- sms:dlr <messageId>` where supported, or the gateway's dashboard) |
 
-**Sender ID tip:** attendance confirmations are transactional messages. When you apply for a sender ID, tell Celcom that, so it's set up for the right message type.
+**Sender ID tip:** attendance confirmations are transactional messages. When you apply for a sender ID, say so, so it's set up for the right message type.
+
+<details>
+<summary><b>Africa's Talking status codes</b></summary>
+
+| Code | Meaning | Retried? |
+|---|---|---|
+| `100`, `101`, `102` | Processed, sent, queued | Accepted |
+| `401` | Risk hold | No |
+| `402` | Invalid sender ID | No |
+| `403` | Invalid phone number | No |
+| `404` | Unsupported number type | No |
+| `405` | Insufficient balance | Yes, after you top up |
+| `406` | User in blacklist (opted out) | No |
+| `407` | Could not route | No |
+| `500`, `501` | Internal or gateway error | Yes |
+| `502` | Rejected by gateway | No |
+
+</details>
+
+<details>
+<summary><b>Celcom Africa response codes</b></summary>
+
+| Code | Meaning | Retried? |
+|---|---|---|
+| `200` | Accepted | – |
+| `1001` | Invalid sender ID | No |
+| `1002` | Network not allowed | No |
+| `1003` | Invalid mobile number | No |
+| `1004` | Low bulk credits | Yes, after you top up |
+| `1005`, `1007` | System error | Yes |
+| `1006` | Invalid credentials | No |
+| `1008` | No delivery report | – (delivery reports only) |
+| `1009` | Unsupported data type | No |
+| `1010` | Unsupported request type | No |
+| `4090` | Internal error, retry after 5 minutes | Yes |
+| `4091` | No partner ID set | No |
+| `4092` | No API key provided | No |
+| `4093` | Details not found | No |
+
+</details>
+
+<details>
+<summary><b>Twilio errors</b></summary>
+
+Twilio returns a numeric `code` with each error (for example `21211` invalid "To" number, `21608` unverified number on a trial account, `21612` the "To" number can't be reached from this sender). Look it up in Twilio's error dictionary. HTTP 429 and 5xx are retried; other errors aren't.
+
+</details>
+
+<details>
+<summary><b>Generic <code>http</code> adapter</b></summary>
+
+Any 2xx response counts as accepted. HTTP 429 and 5xx are retried; other statuses fail with `HTTP<status>` and the start of the response body. Check your relay's logs.
+
+</details>
 
 ## Node.js and tooling
 

@@ -4,7 +4,7 @@
 
 This page is the complete design: HCT setup, which events to subscribe to, how to tell check-in from check-out, where the phone number comes from, deduplication, the SMS step, reconciliation, and a reference implementation.
 
-> ✅ **Runnable implementation:** [`services/attendance-sms`](../../services/attendance-sms/README.md) implements this design with the **Celcom Africa** SMS API. It uses webhook or polling intake, a SQLite inbox and dry-run mode, has no runtime dependencies, and ships with 32 tests.
+> ✅ **Runnable implementation:** [`services/attendance-sms`](../../services/attendance-sms/README.md) implements this design and sends through any SMS gateway (`SMS_PROVIDER`: Africa's Talking, Celcom Africa, Twilio, or generic HTTP). It uses webhook or polling intake, a SQLite inbox and dry-run mode, has no runtime dependencies, and ships with 39 tests.
 
 ---
 

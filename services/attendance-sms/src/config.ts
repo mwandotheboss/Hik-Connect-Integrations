@@ -3,7 +3,10 @@ export type Direction = 'IN' | 'OUT';
 export interface Config {
   hct: { baseUrl: string; appKey: string; secretKey: string; delivery: 'webhook' | 'poll' };
   webhook: { port: number; path: string; secret: string };
-  celcom: { apiKey: string; partnerId: string; shortcode: string; baseUrl: string };
+  /** Which SMS adapter to use: africastalking | celcom | http | twilio. Empty is allowed in dry-run mode. */
+  smsProvider: string;
+  /** Adapter settings (AT_*, CELCOM_*, SMS_HTTP_*, TWILIO_* variables), read by src/sms/index.ts. */
+  smsSettings: Record<string, string>;
   smsDryRun: boolean;
   defaultCountryCode: string;
   siteTimeZone: string;
@@ -69,12 +72,12 @@ export function loadConfig(env: Env = process.env): Config {
       delivery,
     },
     webhook: { port: num(env, 'PORT', 8080), path: str(env, 'WEBHOOK_PATH', '/hct'), secret: str(env, 'HCT_WEBHOOK_SECRET') },
-    celcom: {
-      apiKey: str(env, 'CELCOM_API_KEY'),
-      partnerId: str(env, 'CELCOM_PARTNER_ID'),
-      shortcode: str(env, 'CELCOM_SHORTCODE'),
-      baseUrl: str(env, 'CELCOM_BASE_URL', 'https://isms.celcomafrica.com/api/services').replace(/\/+$/, ''),
-    },
+    smsProvider: str(env, 'SMS_PROVIDER').toLowerCase(),
+    smsSettings: Object.fromEntries(
+      Object.keys(env)
+        .filter(k => /^(AT|CELCOM|SMS_HTTP|TWILIO)_/.test(k))
+        .map(k => [k, str(env, k)]),
+    ),
     smsDryRun: bool(env, 'SMS_DRY_RUN', true),
     defaultCountryCode: str(env, 'DEFAULT_COUNTRY_CODE', '254').replace(/\D/g, ''),
     siteTimeZone: str(env, 'SITE_TIMEZONE', 'Africa/Nairobi'),
@@ -93,7 +96,7 @@ export function loadConfig(env: Env = process.env): Config {
 }
 
 /** Throws a readable error listing every missing setting needed for the chosen mode. */
-export function assertRequired(cfg: Config, needs: { hct?: boolean; webhook?: boolean; celcom?: boolean }): void {
+export function assertRequired(cfg: Config, needs: { hct?: boolean; webhook?: boolean }): void {
   const missing: string[] = [];
   if (needs.hct) {
     if (!cfg.hct.baseUrl) missing.push('HCT_BASE_URL');
@@ -101,10 +104,5 @@ export function assertRequired(cfg: Config, needs: { hct?: boolean; webhook?: bo
     if (!cfg.hct.secretKey) missing.push('HCT_SECRET_KEY');
   }
   if (needs.webhook && !cfg.webhook.secret) missing.push('HCT_WEBHOOK_SECRET');
-  if (needs.celcom && !cfg.smsDryRun) {
-    if (!cfg.celcom.apiKey) missing.push('CELCOM_API_KEY');
-    if (!cfg.celcom.partnerId) missing.push('CELCOM_PARTNER_ID');
-    if (!cfg.celcom.shortcode) missing.push('CELCOM_SHORTCODE');
-  }
   if (missing.length) throw new Error(`Missing configuration: ${missing.join(', ')} (see .env.example)`);
 }

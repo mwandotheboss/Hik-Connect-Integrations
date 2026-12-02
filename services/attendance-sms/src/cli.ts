@@ -5,8 +5,8 @@ import { HctClient } from './hct/client.ts';
 import { extractAttendanceEvents, GRANTED_MSG_TYPES } from './hct/events.ts';
 import { setLogLevel } from './log.ts';
 import { Processor } from './processor.ts';
-import { CelcomSmsProvider } from './sms/celcom.ts';
-import { DryRunSmsProvider } from './sms/provider.ts';
+import { createGateway } from './sms/index.ts';
+import { DryRunSmsProvider, type SmsProvider } from './sms/provider.ts';
 import { normalizePhone, toGsm7 } from './sms/text.ts';
 import { Store } from './store.ts';
 
@@ -20,9 +20,9 @@ Commands:
   webhook:query                 Show the current webhook configuration
   webhook:delete                Remove the webhook configuration (go back to polling - see the README warning)
   person <personId>             Show a person's details from HCT (to check the phone number)
-  sms:test <phone> [message]    Send a test SMS through Celcom (ignores SMS_DRY_RUN)
-  sms:balance                   Show the Celcom account balance
-  sms:dlr <messageId>           Show the Celcom delivery report for a message
+  sms:test <phone> [message]    Send a real test SMS through SMS_PROVIDER (ignores SMS_DRY_RUN)
+  sms:balance                   Show the SMS gateway balance (if the adapter supports it)
+  sms:dlr <messageId>           Show the delivery report for a message (if the adapter supports it)
   simulate <payload.json>       Feed a saved webhook/poll payload through the processor (uses SMS_DRY_RUN)
   status                        Show inbox counts and the 20 most recent events
 `;
@@ -36,10 +36,8 @@ function hct(): HctClient {
   assertRequired(cfg, { hct: true });
   return new HctClient({ baseUrl: cfg.hct.baseUrl, appKey: cfg.hct.appKey, secretKey: cfg.hct.secretKey });
 }
-function celcom(): CelcomSmsProvider {
-  const missing = ['apiKey', 'partnerId', 'shortcode'].filter(k => !(cfg.celcom as Record<string, string>)[k]);
-  if (missing.length) throw new Error('Set CELCOM_API_KEY, CELCOM_PARTNER_ID and CELCOM_SHORTCODE in .env');
-  return new CelcomSmsProvider({ apiKey: cfg.celcom.apiKey, partnerId: cfg.celcom.partnerId, shortcode: cfg.celcom.shortcode, baseUrl: cfg.celcom.baseUrl });
+function gateway(): SmsProvider {
+  return createGateway(cfg);
 }
 
 async function main(): Promise<void> {
@@ -89,13 +87,20 @@ async function main(): Promise<void> {
       const to = normalizePhone(args[0], cfg.defaultCountryCode);
       if (!to) throw new Error('Usage: sms:test <phone> [message]');
       const text = toGsm7(args.slice(1).join(' ') || 'Test message from HCT attendance SMS.');
-      return print({ to, ...(await celcom().send(to, text)) });
+      const g = gateway();
+      return print({ provider: g.name, to, ...(await g.send(to, text)) });
     }
-    case 'sms:balance':
-      return print(await celcom().getBalance());
-    case 'sms:dlr':
+    case 'sms:balance': {
+      const g = gateway();
+      if (!g.getBalance) throw new Error(`The ${g.name} adapter doesn't support balance checks. Use your gateway's dashboard.`);
+      return print(await g.getBalance());
+    }
+    case 'sms:dlr': {
       if (!args[0]) throw new Error('Usage: sms:dlr <messageId>');
-      return print(await celcom().getDeliveryReport(args[0]));
+      const g = gateway();
+      if (!g.getDeliveryReport) throw new Error(`The ${g.name} adapter doesn't support delivery reports. Use your gateway's dashboard.`);
+      return print(await g.getDeliveryReport(args[0]));
+    }
     case 'simulate': {
       if (!args[0]) throw new Error('Usage: simulate <payload.json>');
       const payload = JSON.parse(readFileSync(args[0], 'utf8'));

@@ -239,7 +239,7 @@ Paid KES 200 for KDA 123X (2h 10m). Exit token 482913, valid until 14:35. Thank 
 
 The token is the fallback when the plate isn't read or is misread at the exit: the attendant (or a keypad or web page) enters it, and the service checks it and opens the barrier with `barrierGate/control`. It's single-use and expires with the exit window.
 
-Any SMS gateway works. The Celcom Africa client in [`services/attendance-sms/src/sms/celcom.ts`](../../services/attendance-sms/src/sms/celcom.ts) can be reused as-is.
+Any SMS gateway works. The adapters in [`services/attendance-sms/src/sms/`](../../services/attendance-sms/src/sms/index.ts) (Africa's Talking, Celcom Africa, Twilio, generic HTTP) can be reused as-is.
 
 ---
 
