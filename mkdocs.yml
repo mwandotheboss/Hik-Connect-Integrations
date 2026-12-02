@@ -109,6 +109,7 @@ nav:
       - Fleet / on-board monitoring: guides/on-board-monitoring.md
   - Use cases:
       - Attendance SMS notifications: use-cases/attendance-sms-notifications.md
+      - ANPR paid parking: use-cases/anpr-parking-payments.md
   - Mobile SDKs:
       - mobile/README.md
       - Android: mobile/android.md

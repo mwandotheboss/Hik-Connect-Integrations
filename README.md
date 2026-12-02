@@ -17,6 +17,7 @@
 [API reference](docs/reference/api/README.md) ·
 [Webhooks](docs/guides/webhooks.md) ·
 [Attendance SMS use case](docs/use-cases/attendance-sms-notifications.md) ·
+[ANPR parking use case](docs/use-cases/anpr-parking-payments.md) ·
 [Mobile SDKs](docs/mobile/README.md) ·
 [Troubleshooting](docs/troubleshooting.md)
 
@@ -49,11 +50,11 @@ New to Hik-Connect for Teams? Pick the path that matches what you want to do:
 - 🛠️ **Device management and health**: add devices and areas, list cameras and doors, offline history, device health checks ([guide](docs/guides/devices-and-resources.md))
 - 📊 **People counting / footfall** reports for retail sites ([guide](docs/guides/devices-and-resources.md#people-counting-bi))
 - 📹 **Video apps**: live view, playback and two-way audio in web, **Android** and **iOS** apps ([guide](docs/guides/video.md), [mobile SDKs](docs/mobile/README.md))
-- 🚗 **ANPR / LPR** parking and gate automation ([guide](docs/guides/anpr.md))
+- 🚗 **ANPR / LPR** paid parking and gate automation: entry/exit, fee rules, M-Pesa payment, auto-whitelisting for exit ([use case](docs/use-cases/anpr-parking-payments.md), [guide](docs/guides/anpr.md))
 - 🚌 **Fleet / on-board monitoring**: vehicles, drivers, GPS, ADAS and driver-monitoring events ([guide](docs/guides/on-board-monitoring.md))
 - 🏢 Visitor management and **video intercom** for residential buildings ([guide](docs/guides/video-intercom.md))
 
-> **Keywords:** Hik-Connect for Teams API, HCT OpenAPI, HikCentral Connect API, Hik-Connect OpenAPI, Hikvision cloud API, Hikvision OpenAPI integration, Hik-Partner Pro, HPNetSDK, Hikvision Android SDK, Hikvision iOS SDK, access control API, attendance API, face recognition terminal webhook, ANPR API, video intercom API.
+> **Keywords:** Hik-Connect for Teams API, HCT OpenAPI, HikCentral Connect API, Hik-Connect OpenAPI, Hikvision cloud API, Hikvision OpenAPI integration, Hik-Partner Pro, HPNetSDK, Hikvision Android SDK, Hikvision iOS SDK, access control API, attendance API, face recognition terminal webhook, ANPR API, ANPR parking system, licence plate recognition parking payment, M-Pesa parking, video intercom API.
 
 ## Table of contents
 

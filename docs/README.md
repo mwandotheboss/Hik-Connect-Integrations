@@ -36,6 +36,7 @@ A developer's guide to integrating with **Hik-Connect for Teams (HCT)**: the Ope
 | Use case | Status |
 |---|---|
 | [Send an SMS when an employee checks in or out](use-cases/attendance-sms-notifications.md) | ✅ Documented. Runnable service (Celcom Africa SMS): [`services/attendance-sms`](../services/attendance-sms/README.md) |
+| [ANPR paid parking: entry/exit, fees, pay, whitelist for exit](use-cases/anpr-parking-payments.md) | 📝 Design and reference code. Runnable service not built yet |
 
 ## Mobile SDKs
 

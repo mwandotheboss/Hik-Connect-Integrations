@@ -4,6 +4,8 @@ Automatic number-plate recognition for car parks, gated estates and logistics ya
 
 Reference: [ANPR APIs](../reference/api/13-anpr.md)
 
+> 🧩 **End-to-end example:** [ANPR paid parking](../use-cases/anpr-parking-payments.md) covers entry and exit detection, fee rules, payment (M-Pesa), and whitelisting the plate so the exit barrier opens.
+
 ## One-time setup in the HCT portal
 
 1. **Devices → Add** the ANPR camera, open its details and **enable the ANPR switch** (this subscribes the camera to the ANPR service).
