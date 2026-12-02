@@ -24,19 +24,35 @@
 
 Hikvision's official *Hik-Connect for Teams OpenAPI Developer Guide* is a 400-page PDF. This repository turns it into **searchable, linkable Markdown**, adds the practical knowledge the PDF leaves out (token handling, webhook signature verification, idempotent event processing, mobile security), and documents **complete, real-world integrations** you can copy.
 
-Use it if you are building:
+## 🚀 Start here
 
-- 🕘 **Time and attendance** integrations (check-in/check-out SMS, payroll and HR exports, late alerts)
-- 🚪 **Access control** sync: employees, faces, cards, fingerprints, PINs, QR codes, access levels, remote door opening
-- 🔔 **Real-time event processing** for alarms, face recognition, card swipes and intercom calls, via webhook or polling
-- 📹 **Video apps**: live view, playback and two-way audio in web, **Android** and **iOS** apps
-- 🚗 **ANPR / LPR** parking and gate automation, and **fleet / on-board** monitoring
-- 🏢 Visitor management and **video intercom** for residential buildings
+New to Hik-Connect for Teams? Pick the path that matches what you want to do:
+
+| I want to... | Start with | Time |
+|---|---|---|
+| **Text staff when they check in or out** | [Attendance SMS: six-step setup](services/attendance-sms/README.md#setup-step-by-step) | ~30 min once you have your keys |
+| **Make my first API call** | [Getting started](docs/02-getting-started.md) (bash and PowerShell) | ~15 min |
+| **Understand what HCT can do** | [Overview](docs/01-overview.md) | ~10 min read |
+| **Build my own integration** | [Overview](docs/01-overview.md) → [Getting started](docs/02-getting-started.md) → [Authentication](docs/guides/authentication.md) → [Receiving events](docs/guides/receiving-events.md) | |
+| **Fix something that isn't working** | [Troubleshooting](docs/troubleshooting.md) | |
+
+**Before anything else, you need:** an HCT account with devices added, and an **AK/SK** (API keys) from Hikvision technical support or your distributor. Request the keys first, because they can take a few days.
+
+## Use it if you are building
+
+- 🕘 **Time and attendance** integrations: check-in/check-out SMS, payroll and HR exports, late alerts ([guide](docs/guides/attendance.md))
+- 🚪 **Access control** sync: employees, faces, cards, fingerprints, PINs, QR codes, access levels, remote door opening ([guide](docs/guides/people-and-access-control.md))
+- 🔔 **Real-time event processing** for alarms, face recognition, card swipes and intercom calls, via webhook or polling ([guide](docs/guides/receiving-events.md))
+- 📹 **Video apps**: live view, playback and two-way audio in web, **Android** and **iOS** apps ([guide](docs/guides/video.md), [mobile SDKs](docs/mobile/README.md))
+- 🚗 **ANPR / LPR** parking and gate automation ([guide](docs/guides/anpr.md))
+- 🚌 **Fleet / on-board monitoring**: vehicles, drivers, GPS, ADAS and driver-monitoring events ([guide](docs/guides/on-board-monitoring.md))
+- 🏢 Visitor management and **video intercom** for residential buildings ([guide](docs/guides/video-intercom.md))
 
 > **Keywords:** Hik-Connect for Teams API, HCT OpenAPI, Hik-Connect OpenAPI, Hikvision cloud API, Hikvision OpenAPI integration, Hik-Partner Pro, HPNetSDK, Hikvision Android SDK, Hikvision iOS SDK, access control API, attendance API, face recognition terminal webhook, ANPR API, video intercom API.
 
 ## Table of contents
 
+- [Start here](#-start-here)
 - [What's inside](#whats-inside)
 - [Quick start](#quick-start)
 - [Featured use case: attendance → SMS](#featured-use-case-attendance--sms)
