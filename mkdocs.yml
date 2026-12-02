@@ -1,0 +1,137 @@
+# Docs website for this repository, published to GitHub Pages by .github/workflows/docs.yml.
+# Preview locally:  pip install -r tools/mkdocs/requirements.txt  &&  mkdocs serve
+site_name: Hik-Connect for Teams (HCT) API Integration Guide
+site_description: >-
+  Developer guide to the Hikvision Hik-Connect for Teams (HCT) OpenAPI: tokens, webhooks,
+  access control, attendance, alarms, video, ANPR, fleet monitoring, the Android and iOS
+  HPNetSDK, a full API reference, and a ready-to-run check-in/check-out SMS service.
+site_url: https://mwandotheboss.github.io/Hik-Connect-Integrations/
+site_author: Zephania Mwando
+repo_url: https://github.com/mwandotheboss/Hik-Connect-Integrations
+repo_name: mwandotheboss/Hik-Connect-Integrations
+edit_uri: edit/main/docs/
+copyright: >-
+  Community project, not affiliated with Hikvision. Original content under the MIT License.
+
+docs_dir: docs
+
+theme:
+  name: material
+  custom_dir: tools/mkdocs/overrides
+  language: en
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: red
+      accent: red
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: red
+      accent: red
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+hooks:
+  - tools/mkdocs/hooks.py
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - toc:
+      permalink: true
+      # GitHub-style heading anchors, so links work the same on GitHub and on the site
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mwandotheboss/Hik-Connect-Integrations
+
+validation:
+  links:
+    not_found: warn
+    anchors: info
+    unrecognized_links: info
+
+nav:
+  - Home: README.md
+  - Getting started:
+      - Overview: 01-overview.md
+      - First API call: 02-getting-started.md
+      - Troubleshooting: troubleshooting.md
+  - Guides:
+      - Authentication and API conventions: guides/authentication.md
+      - Receiving events: guides/receiving-events.md
+      - Webhooks: guides/webhooks.md
+      - People and access control: guides/people-and-access-control.md
+      - Time and attendance: guides/attendance.md
+      - Devices and resources: guides/devices-and-resources.md
+      - Alarms: guides/alarms.md
+      - Video: guides/video.md
+      - Video intercom: guides/video-intercom.md
+      - ANPR: guides/anpr.md
+      - Fleet / on-board monitoring: guides/on-board-monitoring.md
+  - Use cases:
+      - Attendance SMS notifications: use-cases/attendance-sms-notifications.md
+  - Mobile SDKs:
+      - mobile/README.md
+      - Android: mobile/android.md
+      - iOS: mobile/ios.md
+      - Status and error codes: mobile/sdk-status-and-error-codes.md
+  - API reference:
+      - reference/api/README.md
+      - System: reference/api/01-system-related.md
+      - Resources: reference/api/02-resource-related.md
+      - Alarms: reference/api/03-alarm-related.md
+      - Messages: reference/api/04-message-related.md
+      - Video: reference/api/05-video-related.md
+      - Video intercom: reference/api/06-video-intercom.md
+      - Access control: reference/api/07-access-control.md
+      - Persons: reference/api/08-person-related.md
+      - On-board monitoring: reference/api/09-on-board-monitoring.md
+      - Attendance: reference/api/10-attendance.md
+      - Maintenance: reference/api/11-maintenance.md
+      - BI (people counting): reference/api/12-bi.md
+      - ANPR: reference/api/13-anpr.md
+      - Webhook: reference/api/14-webhook.md
+      - Access levels: reference/api/15-access-level.md
+      - Objects: reference/objects.md
+      - Data dictionary: reference/data-dictionary.md
+      - Error codes: reference/error-codes.md
+      - Time and date formats: reference/time-formats.md

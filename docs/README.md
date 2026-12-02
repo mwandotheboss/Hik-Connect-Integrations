@@ -1,4 +1,4 @@
-# Documentation
+# Hik-Connect for Teams (HCT) API documentation
 
 A developer's guide to integrating with **Hik-Connect for Teams (HCT)**: the OpenAPI, webhooks, and the Android and iOS Network SDKs.
 

@@ -1,0 +1,30 @@
+name: Integration question
+description: Stuck integrating with Hik-Connect for Teams, or with the attendance SMS service
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [Troubleshooting](https://github.com/mwandotheboss/Hik-Connect-Integrations/blob/main/docs/troubleshooting.md) first. Most problems are listed there.
+        This is a community project. For account, licence or device problems, contact Hikvision support.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try, and what happened?
+      description: The endpoint, request body, errorCode and message, or the output of `npm run cli -- status`.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed all AK/SK, tokens, phone numbers and other personal data from this issue
+          required: true

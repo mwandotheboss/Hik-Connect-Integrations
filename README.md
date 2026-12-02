@@ -1,8 +1,10 @@
 <div align="center">
 
-# Hik-Connect for Teams (HCT) Integration Guide
+# Hik-Connect for Teams (HCT) API Integration Guide
 
-**Developer documentation for integrating with Hikvision Hik-Connect for Teams: the OpenAPI, webhooks, and the Android and iOS Network SDKs, plus end-to-end use cases with working code.**
+**Developer documentation for the Hikvision Hik-Connect for Teams OpenAPI (HikCentral Connect): authentication, webhooks, access control, attendance, alarms, video, ANPR, fleet monitoring, and the Android and iOS Network SDKs, plus end-to-end use cases with working code.**
+
+📖 **Read it as a website:** [mwandotheboss.github.io/Hik-Connect-Integrations](https://mwandotheboss.github.io/Hik-Connect-Integrations/)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![OpenAPI](https://img.shields.io/badge/HCT%20OpenAPI-V2.15.500-red)](docs/reference/api/README.md)
@@ -51,7 +53,7 @@ New to Hik-Connect for Teams? Pick the path that matches what you want to do:
 - 🚌 **Fleet / on-board monitoring**: vehicles, drivers, GPS, ADAS and driver-monitoring events ([guide](docs/guides/on-board-monitoring.md))
 - 🏢 Visitor management and **video intercom** for residential buildings ([guide](docs/guides/video-intercom.md))
 
-> **Keywords:** Hik-Connect for Teams API, HCT OpenAPI, Hik-Connect OpenAPI, Hikvision cloud API, Hikvision OpenAPI integration, Hik-Partner Pro, HPNetSDK, Hikvision Android SDK, Hikvision iOS SDK, access control API, attendance API, face recognition terminal webhook, ANPR API, video intercom API.
+> **Keywords:** Hik-Connect for Teams API, HCT OpenAPI, HikCentral Connect API, Hik-Connect OpenAPI, Hikvision cloud API, Hikvision OpenAPI integration, Hik-Partner Pro, HPNetSDK, Hikvision Android SDK, Hikvision iOS SDK, access control API, attendance API, face recognition terminal webhook, ANPR API, video intercom API.
 
 ## Table of contents
 
@@ -147,7 +149,10 @@ Follow the [six-step setup](services/attendance-sms/README.md#setup-step-by-step
 │   └── reference/                    # generated: API, objects, dictionary, error codes
 ├── services/
 │   └── attendance-sms/               # runnable: check-in/out → SMS (Celcom Africa)
-├── tools/pdf-to-docs/                # PDF → Markdown generator
+├── tools/
+│   ├── pdf-to-docs/                  # PDF → Markdown generator
+│   └── mkdocs/                       # docs website build hooks
+├── mkdocs.yml                        # docs website (GitHub Pages)
 ├── CONTRIBUTING.md
 └── LICENSE
 ```

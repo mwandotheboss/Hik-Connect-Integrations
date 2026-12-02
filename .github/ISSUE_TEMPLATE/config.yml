@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/mwandotheboss/Hik-Connect-Integrations/blob/main/docs/troubleshooting.md
+    about: Common errors and fixes for HCT tokens, events, webhooks and the attendance SMS service

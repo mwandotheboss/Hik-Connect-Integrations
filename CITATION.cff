@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use these docs or code, please cite them as below."
+title: "Hik-Connect for Teams (HCT) API Integration Guide"
+abstract: >-
+  Community developer documentation for the Hikvision Hik-Connect for Teams OpenAPI, webhooks
+  and the Android/iOS HPNetSDK, with a ready-to-run attendance check-in/check-out SMS service.
+type: software
+authors:
+  - given-names: Zephania
+    family-names: Mwando
+repository-code: "https://github.com/mwandotheboss/Hik-Connect-Integrations"
+url: "https://mwandotheboss.github.io/Hik-Connect-Integrations/"
+license: MIT
+keywords:
+  - Hikvision
+  - Hik-Connect for Teams
+  - HikCentral Connect
+  - OpenAPI
+  - webhooks
+  - access control
+  - time and attendance
+  - ANPR
+  - HPNetSDK

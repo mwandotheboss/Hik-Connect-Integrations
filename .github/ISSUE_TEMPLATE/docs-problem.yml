@@ -1,0 +1,31 @@
+name: Docs problem
+description: Something in the docs is wrong, unclear or out of date
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Link to the page or file
+      placeholder: docs/guides/webhooks.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+      description: What the docs say, and what you saw instead. Include the endpoint and errorCode if relevant.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HCT region and OpenAPI guide version (if known)
+      placeholder: Europe, V2.15.500
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed all AK/SK, tokens, phone numbers and other personal data from this issue
+          required: true

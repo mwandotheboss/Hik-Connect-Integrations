@@ -1,0 +1,20 @@
+name: Use case request
+description: Suggest an integration to document (for example late-arrival alerts, payroll export, ANPR gate control)
+labels: [use-case]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What should happen?
+      placeholder: When a known plate arrives at the gate, open the barrier and text the security desk.
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Devices involved
+      placeholder: DS-K1T343 face terminal, iDS-TCM403 ANPR camera
+  - type: input
+    id: provider
+    attributes:
+      label: Other systems involved (SMS gateway, HR, payroll...)
