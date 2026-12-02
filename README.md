@@ -43,6 +43,9 @@ New to Hik-Connect for Teams? Pick the path that matches what you want to do:
 - 🕘 **Time and attendance** integrations: check-in/check-out SMS, payroll and HR exports, late alerts ([guide](docs/guides/attendance.md))
 - 🚪 **Access control** sync: employees, faces, cards, fingerprints, PINs, QR codes, access levels, remote door opening ([guide](docs/guides/people-and-access-control.md))
 - 🔔 **Real-time event processing** for alarms, face recognition, card swipes and intercom calls, via webhook or polling ([guide](docs/guides/receiving-events.md))
+- 🚨 **Alarm management**: alarm rules, priorities, schedules, linkage actions and alarm logs ([guide](docs/guides/alarms.md))
+- 🛠️ **Device management and health**: add devices and areas, list cameras and doors, offline history, device health checks ([guide](docs/guides/devices-and-resources.md))
+- 📊 **People counting / footfall** reports for retail sites ([guide](docs/guides/devices-and-resources.md#people-counting-bi))
 - 📹 **Video apps**: live view, playback and two-way audio in web, **Android** and **iOS** apps ([guide](docs/guides/video.md), [mobile SDKs](docs/mobile/README.md))
 - 🚗 **ANPR / LPR** parking and gate automation ([guide](docs/guides/anpr.md))
 - 🚌 **Fleet / on-board monitoring**: vehicles, drivers, GPS, ADAS and driver-monitoring events ([guide](docs/guides/on-board-monitoring.md))
@@ -66,7 +69,7 @@ New to Hik-Connect for Teams? Pick the path that matches what you want to do:
 
 | | |
 |---|---|
-| 📘 **[Guides](docs/README.md)** | Authentication, events, webhooks, people and access control, attendance, devices, alarms, video, intercom, ANPR, fleet |
+| 📘 **[Guides](docs/README.md)** | Authentication, events, webhooks, people and access control, attendance, devices, alarms, video, intercom, ANPR, fleet / on-board monitoring |
 | 🧩 **[Use cases](docs/use-cases/)** | End-to-end designs with diagrams, edge cases, test plans and TypeScript reference code |
 | 📚 **[API reference](docs/reference/api/README.md)** | All **123 endpoints** in 15 modules, with parameter tables and request/response examples |
 | 🧱 **[Objects](docs/reference/objects.md)** · **[Data dictionary](docs/reference/data-dictionary.md)** · **[Error codes](docs/reference/error-codes.md)** | 170 data structures, every alarm and message type code, and 280+ error codes with fixes |
