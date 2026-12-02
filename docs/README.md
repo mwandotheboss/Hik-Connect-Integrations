@@ -4,8 +4,16 @@ A developer's guide to integrating with **Hik-Connect for Teams (HCT)**: the Ope
 
 ## Start here
 
+| If you want to... | Follow this path |
+|---|---|
+| **Send SMS on check-in/check-out** (fastest route) | [`services/attendance-sms` step-by-step setup](../services/attendance-sms/README.md#setup-step-by-step), then the [design doc](use-cases/attendance-sms-notifications.md) if you want to change how it works |
+| **Build your own integration** | [Overview](01-overview.md) → [Getting started](02-getting-started.md) → [Authentication](guides/authentication.md) → [Receiving events](guides/receiving-events.md) → the guide for your module below |
+| **Add video to a mobile app** | [Overview](01-overview.md) → [Getting started](02-getting-started.md) → [Mobile SDKs](mobile/README.md) |
+| **Fix something that isn't working** | [Troubleshooting](troubleshooting.md), then [Error codes](reference/error-codes.md) |
+
 1. [Overview](01-overview.md): what HCT exposes, the capability map, key concepts and limits
-2. [Getting started](02-getting-started.md): regions, AK/SK, your first token and API call
+2. [Getting started](02-getting-started.md): regions, AK/SK, your first token and API call (bash and PowerShell)
+3. [Troubleshooting](troubleshooting.md): common errors and their fixes
 
 ## Guides
 

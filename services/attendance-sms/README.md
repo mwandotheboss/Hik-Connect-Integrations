@@ -36,24 +36,70 @@ flowchart LR
 | `src/store.ts` | SQLite inbox, notification log, cool-downs, caps, phone cache |
 | `src/cli.ts` | Admin commands |
 
-## Prerequisites
+## Before you start
 
-1. **HCT:** attendance terminals added and online. Staff added as persons **with phone numbers** and assigned to an access level that includes the terminals. Terminals or attendance rules configured so events carry check-in/check-out (`attendanceStatus` 1/2). See [section 2 of the design doc](../../docs/use-cases/attendance-sms-notifications.md#2-prerequisites-in-hik-connect-for-teams).
-2. **HCT OpenAPI** AK/SK from Hikvision support.
-3. **Celcom Africa** account: an **API key** and **Partner ID** (dashboard → "GET API KEY & PARTNER ID"), an **approved Sender ID** (shortcode), and SMS credit.
-4. **Node.js 22.18 or newer.**
+Have these ready. Each takes anywhere from minutes (Node.js) to a few days (AK/SK, sender ID), so request them early.
 
-## Setup
+| # | What | Where to get it | Check |
+|---|---|---|---|
+| 1 | **Node.js 22.18 or newer** | [nodejs.org](https://nodejs.org) (LTS) | `node -v` prints `v22.18.0` or higher |
+| 2 | **HCT account** with attendance terminals added and **online** | Your installer, or the HCT web portal | Terminals show as online in HCT |
+| 3 | Staff added as **persons with phone numbers**, in an **access level** that includes the terminals | HCT web client → Person / Access Level | A test swipe is **granted** on the terminal |
+| 4 | Terminals set up to report **check-in / check-out** (optional but recommended) | Terminal attendance mode, or HCT attendance rules ([design doc §2](../../docs/use-cases/attendance-sms-notifications.md#2-prerequisites-in-hik-connect-for-teams)) | Step 5 below shows `attendanceStatus` 1 or 2 |
+| 5 | **HCT OpenAPI AK/SK** | Hikvision technical support or your distributor | Step 3 below |
+| 6 | **Celcom Africa** API key, Partner ID, an **approved sender ID**, and SMS credit | [celcomafrica.com](https://celcomafrica.com) dashboard → "GET API KEY & PARTNER ID" | Step 4 below |
+
+## Setup, step by step
+
+Commands are shown for **macOS/Linux (bash)** and **Windows (PowerShell)** where they differ. Run everything from the `services/attendance-sms` folder.
+
+### Step 1: Get the code and run the tests
 
 ```bash
-cd services/attendance-sms
-cp .env.example .env        # then fill in HCT_* and CELCOM_* values
-npm test                    # 32 tests, no install needed
+git clone https://github.com/mwandotheboss/Hik-Connect-Integrations.git
+cd Hik-Connect-Integrations/services/attendance-sms
+npm test
 ```
 
-`npm install` is only needed for `npm run typecheck` (TypeScript and `@types/node` dev dependencies).
+✅ **Expected:** `# pass 32` and `# fail 0`. No `npm install` is needed to run the service, because it has no runtime dependencies. Run `npm install` only if you want `npm run typecheck` or editor type hints.
 
-### 1. Check the Celcom credentials
+### Step 2: Create your `.env`
+
+```bash
+cp .env.example .env              # macOS / Linux
+```
+
+```powershell
+Copy-Item .env.example .env       # Windows PowerShell
+```
+
+Open `.env` and fill in at least:
+
+```ini
+HCT_BASE_URL=https://ieu-team.hikcentralconnect.com   # your region's HCT address
+HCT_APP_KEY=...                                      # AK from Hikvision
+HCT_SECRET_KEY=...                                   # SK from Hikvision
+CELCOM_API_KEY=...
+CELCOM_PARTNER_ID=...
+CELCOM_SHORTCODE=...                                 # your approved sender ID
+```
+
+Leave `SMS_DRY_RUN=true` for now. Every other setting is explained in [.env.example](.env.example) and in [Configuration](#configuration) below. `.env` is in `.gitignore`, so it won't be committed.
+
+### Step 3: Check the HCT connection
+
+```bash
+npm run cli -- hct:check
+npm run cli -- devices
+```
+
+✅ **Expected:** `hct:check` prints `"ok": true`, and `devices` prints a table of your terminals with `serialNo` and `online: yes`.
+
+❌ If it fails, the error shows an HCT code such as `OPEN000007`. See [Troubleshooting → Tokens and API calls](../../docs/troubleshooting.md#tokens-and-api-calls).
+
+Write down the terminals' `serialNo` values. You'll need them if the terminals don't report check-in/check-out (step 5).
+
+### Step 4: Check Celcom
 
 ```bash
 npm run cli -- sms:balance
@@ -61,47 +107,87 @@ npm run cli -- sms:test 0712345678 "Hello from the attendance service"
 npm run cli -- sms:dlr <messageid from the previous command>
 ```
 
-### 2. Check what HCT sends, without texting anyone
+✅ **Expected:** `sms:test` prints the number it sent to and a `messageId`, and the SMS arrives on the phone. `sms:test` **always sends**, even in dry-run mode, so use your own number.
 
-`SMS_DRY_RUN=true` (the default) logs the SMS instead of sending it. You can also replay a saved payload:
+❌ If it fails, look up the code in [Troubleshooting → Celcom Africa SMS](../../docs/troubleshooting.md#celcom-africa-sms).
 
-```bash
-npm run cli -- simulate fixtures/webhook-checkin.json
-npm run cli -- simulate fixtures/poll-checkout.json
-```
+### Step 5: Run in dry-run mode and swipe a terminal
 
-To look up a person's phone number in HCT: `npm run cli -- person <personId>`.
-
-### 3a. Run with polling (simplest: no public URL needed)
+Start with **polling**, which needs no public URL:
 
 ```bash
-# .env: HCT_DELIVERY=poll
-npm start
+npm start            # HCT_DELIVERY=poll is the default
 ```
 
-The poller subscribes automatically and pulls every 500 ms. Run **only one** poller per HCT account.
+✅ **Expected:** a log line `attendance-sms started` with `"dryRun":true`, then `subscribed to authentication messages`.
 
-### 3b. Or run with a webhook (lowest latency)
-
-Webhooks need a public **HTTPS** URL. In production, put the service behind a reverse proxy (Nginx, Caddy, a cloud load balancer). For testing, use a tunnel such as `cloudflared tunnel --url http://localhost:8080`.
+Now check in at a terminal. Within a few seconds you should see `poll batch stored`, then `event processed`. In a **second terminal window**, run:
 
 ```bash
-# .env: HCT_DELIVERY=webhook, HCT_WEBHOOK_SECRET=<8-32 letters+digits>
-npm start                                                 # must be running first (HCT verifies the URL with a GET)
-npm run cli -- webhook:save https://your-host.example.com/hct
-npm run cli -- subscribe
+npm run cli -- status
 ```
+
+Each event is listed with its `status` and `detail`:
+
+- `SENT` (in dry-run mode, the SMS was logged instead of sent): it works. Go to step 6.
+- `SKIPPED no_direction` or `not_first_swipe_of_day`: your terminals don't report check-in/check-out. Map them in `.env` using the serials from step 3, for example `DEVICE_DIRECTIONS=FZ8954256:IN,FZ8954257:OUT`, then restart.
+- `SKIPPED no_phone`: add the person's phone number in HCT. Check it with `npm run cli -- person <personId>`.
+- Anything else: see [Event outcomes](#event-outcomes-npm-run-cli----status).
+
+No events at all? See [Troubleshooting → Events not arriving](../../docs/troubleshooting.md#events-not-arriving).
+
+> 💡 No terminal to hand? Replay the sample payloads instead: `npm run cli -- simulate fixtures/webhook-checkin.json` and `npm run cli -- simulate fixtures/poll-checkout.json`.
+
+### Step 6: Go live
+
+Set `SMS_DRY_RUN=false` in `.env`, restart with `npm start`, and swipe again. The employee should get the SMS within a few seconds.
+
+Keep an eye on it with:
+
+```bash
+npm run cli -- status        # inbox counts + the last 20 events with outcome and reason
+```
+
+Then work through the [production checklist](#production-checklist).
+
+### Optional: switch to a webhook (lower latency)
+
+Polling is fine for most sites. A webhook delivers events a little faster, but needs a public **HTTPS** URL. In production, put the service behind a reverse proxy (Nginx, Caddy, a cloud load balancer). For testing, use a tunnel such as `cloudflared tunnel --url http://localhost:8080`.
+
+1. In `.env`, set `HCT_DELIVERY=webhook` and `HCT_WEBHOOK_SECRET` to 8–32 letters and digits.
+2. Start the service **first**, because HCT verifies the URL with a GET request when you save it:
+
+   ```bash
+   npm start
+   ```
+
+3. In a second window, register the URL and subscribe:
+
+   ```bash
+   npm run cli -- webhook:save https://your-host.example.com/hct
+   npm run cli -- subscribe
+   ```
+
+4. Check it: `curl https://your-host.example.com/healthz` should return `{"ok":true,...}`.
 
 > ⚠️ After you configure a webhook, HCT may stop delivering to polling. Moving back from webhook to polling may need Hikvision support. See [Receiving events](../../docs/guides/receiving-events.md#two-delivery-modes-polling-vs-webhook).
 
-### 4. Go live
+## CLI commands
 
-Set `SMS_DRY_RUN=false`, restart, and watch:
+Run `npm run cli` with no arguments to list them.
 
-```bash
-npm run cli -- status        # inbox counts + last 20 events with outcome/reason
-curl localhost:8080/healthz  # webhook mode
-```
+| Command | What it does |
+|---|---|
+| `hct:check` | Checks the HCT address and AK/SK with a real API call |
+| `devices [search]` | Lists HCT devices with serial numbers and online status |
+| `person <personId>` | Shows a person from HCT, to check the phone number |
+| `subscribe` / `unsubscribe` | Starts or stops the "access granted" message subscription (the poller subscribes automatically) |
+| `webhook:save <url>` / `webhook:query` / `webhook:delete` | Manages the HCT webhook |
+| `sms:test <phone> [message]` | Sends a real test SMS through Celcom (ignores dry-run) |
+| `sms:balance` | Shows the Celcom balance |
+| `sms:dlr <messageId>` | Shows the Celcom delivery report |
+| `simulate <payload.json>` | Replays a saved HCT payload in dry-run, without touching the database |
+| `status` | Shows inbox counts and the last 20 events with their outcome |
 
 ## Configuration
 

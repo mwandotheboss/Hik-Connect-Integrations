@@ -1,6 +1,14 @@
 # 2. Getting started
 
-This page takes you from nothing to a first successful API call.
+This page takes you from nothing to a first successful API call in about 15 minutes, once you have your AK/SK.
+
+> **Only want attendance SMS?** Skip this page and follow the step-by-step setup in [`services/attendance-sms`](../services/attendance-sms/README.md#setup-step-by-step). Its `hct:check` command does steps 3 and 4 for you.
+
+**You need:**
+
+- [ ] An HCT account with at least one device added (step 1)
+- [ ] An AK and SK from Hikvision (step 2). Request these first, because they can take a few days
+- [ ] A terminal with `curl` (macOS, Linux, Git Bash or WSL) or **Windows PowerShell**. Both are shown below
 
 ## Step 1: Get an HCT account and find your region
 
@@ -35,11 +43,31 @@ HCT_SECRET_KEY=your-sk
 
 ## Step 3: Get a token
 
+**bash** (macOS, Linux, Git Bash, WSL):
+
 ```bash
+HCT_BASE_URL=https://ieu-team.hikcentralconnect.com   # your region
+HCT_APP_KEY=your-ak
+HCT_SECRET_KEY=your-sk
+
 curl -s -X POST "$HCT_BASE_URL/api/hccgw/platform/v1/token/get" \
   -H "Content-Type: application/json" \
   -d "{\"appKey\":\"$HCT_APP_KEY\",\"secretKey\":\"$HCT_SECRET_KEY\"}"
 ```
+
+**Windows PowerShell:**
+
+```powershell
+$HctBaseUrl = "https://ieu-team.hikcentralconnect.com"   # your region
+$body = @{ appKey = "your-ak"; secretKey = "your-sk" } | ConvertTo-Json
+$t = Invoke-RestMethod -Method Post -Uri "$HctBaseUrl/api/hccgw/platform/v1/token/get" `
+       -ContentType "application/json" -Body $body
+$t | ConvertTo-Json            # show the response
+$TOKEN = $t.data.accessToken
+$AREA  = $t.data.areaDomain
+```
+
+Expected response:
 
 ```json
 {
@@ -56,9 +84,13 @@ curl -s -X POST "$HCT_BASE_URL/api/hccgw/platform/v1/token/get" \
 Keep two values:
 
 - `accessToken` goes in the `Token` header of every other request.
-- `areaDomain` is the base URL for every other request.
+- `areaDomain` is the base URL for every other request. It can differ from the address you used for the token, so always use `areaDomain` from now on.
+
+❌ **Non-zero `errorCode`, a timeout, or HTML instead of JSON?** See [Troubleshooting → Tokens and API calls](troubleshooting.md#tokens-and-api-calls).
 
 ## Step 4: Make your first call
+
+**bash** (copy `accessToken` and `areaDomain` from the response above):
 
 ```bash
 TOKEN=hcc.xxxx
@@ -68,17 +100,26 @@ curl -s "$AREA/api/hccgw/platform/v1/systemproperties" \
   -H "Content-Type: application/json" \
   -H "Token: $TOKEN"
 # {"data":{"systemGUID":"fe436da09dca4e46996c1178f06c7911"},"errorCode":"0"}
-```
 
-Next, list your devices:
-
-```bash
+# List your devices
 curl -s -X POST "$AREA/api/hccgw/resource/v1/devices/get" \
   -H "Content-Type: application/json" -H "Token: $TOKEN" \
   -d '{"pageIndex":1,"pageSize":50}'
 ```
 
-If `errorCode` is `"0"`, your integration works. Otherwise look the code up in [Error codes](reference/error-codes.md).
+**Windows PowerShell** (`$TOKEN` and `$AREA` are already set by step 3):
+
+```powershell
+$h = @{ Token = $TOKEN }
+Invoke-RestMethod -Uri "$AREA/api/hccgw/platform/v1/systemproperties" -Headers $h -ContentType "application/json"
+
+# List your devices
+$devices = Invoke-RestMethod -Method Post -Uri "$AREA/api/hccgw/resource/v1/devices/get" -Headers $h `
+             -ContentType "application/json" -Body '{"pageIndex":1,"pageSize":50}'
+$devices.data.device | Format-Table name, serialNo, type, onlineStatus
+```
+
+✅ If `errorCode` is `"0"`, your integration works. Otherwise look the code up in [Error codes](reference/error-codes.md) or [Troubleshooting](troubleshooting.md).
 
 ## Step 5: Pick your path
 
@@ -90,6 +131,7 @@ If `errorCode` is `"0"`, your integration works. Otherwise look the code up in [
 | Sync employees and credentials from HR | [People and access control](guides/people-and-access-control.md) |
 | Show live video in my app | [Video](guides/video.md) and [Mobile SDKs](mobile/README.md) |
 | Look up one endpoint | [API endpoint index](reference/api/README.md) |
+| Fix an error or missing events | [Troubleshooting](troubleshooting.md) |
 
 ## Checklist before you go live
 

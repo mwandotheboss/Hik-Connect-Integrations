@@ -12,6 +12,8 @@ import { Store } from './store.ts';
 
 const HELP = `
 Commands:
+  hct:check                     Check HCT_BASE_URL, HCT_APP_KEY and HCT_SECRET_KEY with a real API call
+  devices [search]              List HCT devices with serial numbers and online status
   subscribe                     Subscribe to "access granted" authentication messages
   unsubscribe                   Cancel the message subscription
   webhook:save <https-url>      Register the webhook (HCT will call GET <url> to verify first; the service must be running)
@@ -42,6 +44,26 @@ function celcom(): CelcomSmsProvider {
 
 async function main(): Promise<void> {
   switch (cmd) {
+    case 'hct:check': {
+      const info = await hct().call('/api/hccgw/platform/v1/systemproperties', undefined, 'GET');
+      return print({ ok: true, baseUrl: cfg.hct.baseUrl, systemProperties: info });
+    }
+    case 'devices': {
+      type Device = { name?: string; serialNo?: string; type?: string; category?: string; onlineStatus?: number };
+      const rows: Device[] = [];
+      const client = hct();
+      for (let pageIndex = 1; ; pageIndex++) {
+        const body: Record<string, unknown> = { pageIndex, pageSize: 200 };
+        if (args[0]) body.filter = { matchKey: args[0] };
+        const page = (await client.call('/api/hccgw/resource/v1/devices/get', body)) as { device?: Device[]; totalCount?: number } | null;
+        const list = page?.device ?? [];
+        rows.push(...list);
+        if (list.length < 200 || rows.length >= (page?.totalCount ?? 0)) break;
+      }
+      if (!rows.length) return print('No devices found.');
+      console.table(rows.map(d => ({ serialNo: d.serialNo, name: d.name, model: d.type, category: d.category, online: d.onlineStatus === 1 ? 'yes' : 'no' })));
+      return print('Use serialNo in DEVICE_DIRECTIONS and SITE_NAMES, e.g. DEVICE_DIRECTIONS=FZ8954256:IN');
+    }
     case 'subscribe':
       await hct().call('/api/hccgw/rawmsg/v1/mq/subscribe', { subscribeType: 1, msgType: GRANTED_MSG_TYPES });
       return print(`Subscribed to ${GRANTED_MSG_TYPES.length} message types.`);
@@ -99,5 +121,7 @@ async function main(): Promise<void> {
 
 main().catch(err => {
   console.error(`Error: ${(err as Error).message}`);
+  const code = (err as { code?: string }).code;
+  if (code) console.error(`Look up ${code} in docs/reference/error-codes.md, or see docs/troubleshooting.md.`);
   process.exitCode = 1;
 });

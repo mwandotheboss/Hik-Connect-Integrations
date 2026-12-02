@@ -15,7 +15,8 @@
 [API reference](docs/reference/api/README.md) ·
 [Webhooks](docs/guides/webhooks.md) ·
 [Attendance SMS use case](docs/use-cases/attendance-sms-notifications.md) ·
-[Mobile SDKs](docs/mobile/README.md)
+[Mobile SDKs](docs/mobile/README.md) ·
+[Troubleshooting](docs/troubleshooting.md)
 
 </div>
 
@@ -101,7 +102,17 @@ The [design doc](docs/use-cases/attendance-sms-notifications.md) covers:
 - reconciliation against the Total Time Card report
 - a TypeScript reference implementation you can adapt to any SMS gateway
 
-**Ready to run:** [`services/attendance-sms`](services/attendance-sms/README.md) is a working service using the **Celcom Africa** SMS API. It supports webhook or polling, has no runtime dependencies, runs in dry-run mode by default, and has 32 tests. Clone it, fill in `.env`, then `npm start`.
+**Ready to run:** [`services/attendance-sms`](services/attendance-sms/README.md) is a working service using the **Celcom Africa** SMS API. It supports webhook or polling, has no runtime dependencies, runs in dry-run mode by default, and has 32 tests.
+
+```bash
+git clone https://github.com/mwandotheboss/Hik-Connect-Integrations.git
+cd Hik-Connect-Integrations/services/attendance-sms
+cp .env.example .env            # Windows: Copy-Item .env.example .env, then fill in HCT_* and CELCOM_*
+npm run cli -- hct:check        # checks your HCT keys
+npm start                       # dry-run: logs the SMS instead of sending it
+```
+
+Follow the [six-step setup](services/attendance-sms/README.md#setup-step-by-step) for checks at each stage.
 
 ## Repository layout
 
@@ -110,6 +121,7 @@ The [design doc](docs/use-cases/attendance-sms-notifications.md) covers:
 ├── docs/
 │   ├── 01-overview.md                # capability map, concepts, limits
 │   ├── 02-getting-started.md         # regions, AK/SK, first call
+│   ├── troubleshooting.md            # symptoms → causes → fixes
 │   ├── guides/                       # how-to guides per module
 │   ├── use-cases/                    # end-to-end integrations
 │   ├── mobile/                       # Android + iOS HPNetSDK

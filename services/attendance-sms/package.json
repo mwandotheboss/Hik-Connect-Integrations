@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/index.ts",
-    "cli": "node --env-file-if-exists=.env src/cli.ts",
+    "cli": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/cli.ts",
     "test": "node --test --no-warnings \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
